@@ -2247,6 +2247,16 @@ function applyFinalTradeRecommendation() {
       ['#signalEntryWindow','entry'],['#signalHoldingWindow','holding']])put(id,context[key]);
   updateConditionalSetupPanel();
   renderUnifiedSignalSummary(current);
+  if(window.ArashSimpleChartOutlook){
+    try{
+      const language=(globalThis.ArashStorage?.local || localStorage).getItem('arash-language')||'fa';
+      const view=window.ArashSimpleChartOutlook.build({engine:serverEngineStatus||{},candles:chartCandles,
+        symbol:selectedChartSymbol(),timeframe:frame,seconds:intervalSeconds(),now:Date.now()/1000,
+        market:marketDataStatus,current,exact:marketDataExact,mode:chartMode});
+      window.ArashSimpleChartOutlook.render(view,{document,chart:chartMode==='site'&&!usingFallbackChart?nativeChart:null,
+        lang:language,format:marketPrice,mode:chartMode,symbol:selectedChartSymbol(),timeframe:frame,seconds:intervalSeconds()});
+    }catch(error){console.warn('Simple chart outlook unavailable',error);}
+  }
   if(typeof renderExternalSelectionCard==='function')renderExternalSelectionCard();
   if(typeof renderModelReviewCard==='function')renderModelReviewCard();
 }
