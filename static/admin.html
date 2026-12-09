@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>تنظیمات مدیر | Arash AI</title>
+  <link rel="stylesheet" href="/static/style.css?v=148ae68ad1a2a083">
+  <link rel="stylesheet" href="/static/admin-page.css?v=baa16a77cd18dabc">
+  <style>.serviceHint{grid-column:1/-1;color:var(--muted);line-height:1.8;padding:0 2px}.accountActions{display:flex;gap:6px}.accountActions button{padding:6px 9px;height:auto}.dangerButton{color:#ff7f8d!important;border-color:#713542!important}.accountDialog{width:min(720px,94vw);border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:22px}.accountDialog::backdrop{background:#000b}.accountDialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.accountDialog label{display:grid;gap:6px;color:#aab6c7;font-size:12px}.accountDialog .wideField,.accountDialog menu{grid-column:1/-1}.accountDialog menu{display:flex;justify-content:flex-end;gap:10px;margin:8px 0 0;padding:0}@media(max-width:620px){.accountDialog form{grid-template-columns:1fr}.accountDialog .wideField,.accountDialog menu{grid-column:1}}</style>
+<link rel="stylesheet" href="/static/sites-theme.css?v=9d9878060c558330"><link rel="stylesheet" href="/static/workspace.css?v=cfc042f497c5d060"><script src="/static/browser-storage.js?v=210a1cbe63204c9d"></script><script defer src="/static/workspace.js?v=f7f1746f9f6305db"></script><link rel="stylesheet" href="/static/platform-lab.css?v=4fe0d033426ac66d"><link rel="stylesheet" href="/static/ai-alerts.css?v=ad2a6e2d749aa88a"><style>.adminPaymentPreview[hidden]{display:none!important}.adminPaymentPreview{display:flex;gap:20px;align-items:center;justify-content:space-between;margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px}.adminPaymentPreview code{display:block;overflow-wrap:anywhere;color:var(--accent);font-size:13px}.adminPaymentPreview p{font-size:12px;line-height:1.8;color:var(--muted)}.adminPaymentPreview canvas{display:block;width:184px;height:184px;max-width:100%;flex:0 0 auto;border-radius:8px}@media(max-width:600px){.adminPaymentPreview{flex-direction:column;align-items:stretch}.adminPaymentPreview canvas{align-self:center}}</style><script defer src="/static/low-tf-forward.js?v=cef456520236d298"></script></head>
+<body class="arashTheme">
+  <header class="topbar">
+    <div class="brand"><span class="logo">A</span><div><b>تنظیمات مدیر</b><small>سرویس‌ها، اعلان‌ها و کاربران</small></div></div>
+    <div class="userBox"><a href="/dashboard">بازگشت به داشبورد</a><form method="post" action="/logout"><button>خروج</button></form></div>
+  </header>
+  <main class="adminPage">
+    <section class="panel adminSection" aria-labelledby="lowTfQuoteTitle">
+      <div><h2 id="lowTfQuoteTitle" data-fa="مظنهٔ cTrader برای بازپخش نمادها" data-en="cTrader quotes for market replay">مظنهٔ cTrader برای بازپخش نمادها</h2>
+      <p class="muted" data-fa="CSVهای یک حساب را با هم انتخاب کنید. سایت نام بروکر، نماد و محیط Live یا Demo را از هر فایل می‌خواند. اگر نام بروکر برای یک نماد متفاوت است، بازار متناظر را کنار همان فایل انتخاب کنید." data-en="Select CSVs from one account together. The site reads the broker, symbol, and Live or Demo environment from each file. If a broker uses a different ticker, choose the matching site market beside that file.">CSVهای یک حساب را با هم انتخاب کنید. سایت نام بروکر، نماد و محیط Live یا Demo را از هر فایل می‌خواند. اگر نام بروکر برای یک نماد متفاوت است، بازار متناظر را کنار همان فایل انتخاب کنید.</p>
+      <p id="lowTfQuoteStatus" class="muted" role="status"></p></div>
+      <form id="lowTfQuoteForm">
+        <label><span data-fa="نام مستعار حساب" data-en="Account nickname">نام مستعار حساب</span><input name="account_context" dir="ltr" maxlength="48" pattern="[A-Za-z0-9][A-Za-z0-9._-]{1,47}" placeholder="opo-eth" required></label>
+        <label><span data-fa="کارمزد و لغزش رفت‌وبرگشت، بدون Spread (bps). فقط اگر برای همهٔ فایل‌ها یکسان است." data-en="Round-trip fee and slippage excluding spread (bps). Enter only if it applies to every file.">کارمزد و لغزش رفت‌وبرگشت، بدون Spread (bps). فقط اگر برای همهٔ فایل‌ها یکسان است.</span><input name="cost" type="number" min="0" max="1000" step="0.01" dir="ltr"></label>
+        <label class="wideField"><span data-fa="انتخاب CSVهای مظنه (هر فایل تا ۸۰۰ کیلوبایت)" data-en="Select quote CSVs (up to 800 KB per file)">انتخاب CSVهای مظنه (هر فایل تا ۸۰۰ کیلوبایت)</span><input type="file" name="quotes" accept=".csv,text/csv" multiple required></label>
+        <ul id="lowTfQuoteFiles" class="wideField" aria-live="polite"></ul>
+        <label class="checkField"><input type="checkbox" name="select_for_forward" checked><span data-fa="استفاده از منبع هر فایل در گزارش همان نماد" data-en="Use each file's source in the report for its market">استفاده از منبع هر فایل در گزارش همان نماد</span></label>
+        <button type="submit" class="primary" disabled data-fa="ثبت مظنه‌ها" data-en="Import quotes">ثبت مظنه‌ها</button>
+      </form>
+      <p id="lowTfQuoteMessage" role="status"></p>
+    </section>
+    <section id="adminReadiness" class="panel readinessPanel" aria-live="polite"></section>
+    <section class="panel adminSection">
+      <div><span class="kicker">بازبین مرکزی</span><h2>انتخاب ارائه‌دهنده</h2><p class="muted">کلید فقط روی سرور نگهداری می‌شود و کاربران به آن دسترسی ندارند.</p><p id="aiStatus" class="muted">در حال بررسی…</p></div>
+      <form id="centralForm">
+        <label>ارائه‌دهنده<select id="provider" name="provider"><option value="deepseek">دیپ‌سیک</option><option value="openai">اوپن‌ای‌آی</option><option value="openrouter">اوپن‌روتر</option><option value="custom">سرویس سازگار دلخواه</option></select></label>
+        <label>کلید مرکزی<input name="api_key" type="password" dir="ltr" autocomplete="new-password" required></label>
+        <label>نام مدل<input id="model" name="model" dir="ltr"></label>
+        <label id="servicePresetLabel" class="hidden">سرویس سازگار با مدل<select id="servicePreset"><option value="auto">تشخیص از روی نام مدل</option><option value="groq">گروک</option><option value="together">توگدر</option><option value="cerebras">سربراس</option><option value="openai">اوپن‌ای‌آی</option><option value="deepseek">دیپ‌سیک</option><option value="openrouter">اوپن‌روتر</option><option value="manual">نشانی دستی</option></select></label>
+        <label id="baseLabel" class="hidden">نشانی سرویس<input id="baseUrl" name="base_url" dir="ltr" type="url" placeholder="https://example.com/v1"></label>
+        <small id="serviceHint" class="serviceHint hidden">نام مدل را وارد کنید تا نشانی مناسب پیشنهاد شود.</small>
+        <button class="primary" data-fa="ذخیره تنظیمات بازبین" data-en="Save reviewer settings">ذخیره تنظیمات بازبین</button>
+      </form>
+      <p id="centralMessage"></p>
+      <p class="muted" data-fa="اگر کلید قبلاً ذخیره شده، کادر خالی آن را حفظ می‌کند. ذخیره تنظیمات به‌تنهایی بازبین را روشن نمی‌کند." data-en="Leave the key blank to keep the saved key. Saving settings alone does not turn the reviewer on.">اگر کلید قبلاً ذخیره شده، کادر خالی آن را حفظ می‌کند. ذخیره تنظیمات به‌تنهایی بازبین را روشن نمی‌کند.</p>
+      <form id="externalAiPolicyForm" class="wideField">
+        <label class="checkField wideField"><input id="externalAiEnabled" type="checkbox"><span data-fa="انتخاب نهایی طرح ورود با AI؛ سقف ۳۰ درخواست در روز، ممکن است اعتبار API مصرف کند" data-en="AI entry selection; up to 30 requests per day, API credit may be charged">انتخاب نهایی طرح ورود با AI؛ سقف ۳۰ درخواست در روز، ممکن است اعتبار API مصرف کند</span></label>
+        <button type="submit" data-fa="ذخیره وضعیت بازبین" data-en="Save reviewer switch">ذخیره وضعیت بازبین</button>
+      </form><p id="externalAiPolicyMessage" role="status"></p>
+      <p class="muted" data-fa="مدل داخلی در امتیاز و فیلتر سیگنال شرکت دارد. OpenAI و بازبین‌های مشابه نظر جداگانه می‌دهند و شرط صدور سیگنال نیستند؛ تأیید آنها احتمال برد تضمین‌شده نیست." data-en="Local ML contributes to the score and signal filter. OpenAI and similar reviewers provide a separate opinion; their approval is not required for issuance or a guaranteed win probability.">مدل داخلی در امتیاز و فیلتر سیگنال شرکت دارد. OpenAI و بازبین‌های مشابه نظر جداگانه می‌دهند و شرط صدور سیگنال نیستند؛ تأیید آنها احتمال برد تضمین‌شده نیست.</p>
+    </section>
+
+    <section class="panel adminSection">
+      <div><span class="kicker">منبع مستقل موتور سرور</span><h2>دادهٔ مستقیم بازار</h2><p class="muted" data-fa="رمزارزها از شش منبع مستقیم با تعویض خودکار دریافت می‌شوند. برای طلا و فارکس Twelve Data یا OANDA را فعال کنید؛ کلیدها فقط روی سرور می‌مانند." data-en="Crypto uses six direct sources with automatic failover. For gold and forex, configure Twelve Data or OANDA. Keys stay on the server.">رمزارزها از شش منبع مستقیم با تعویض خودکار دریافت می‌شوند. برای طلا و فارکس Twelve Data یا OANDA را فعال کنید؛ کلیدها فقط روی سرور می‌مانند.</p><p id="marketDataStatus" class="muted">در حال بررسی…</p><p class="muted" data-fa="دریافت داده مستقیماً از سرور سایت به API سرویس انجام می‌شود و به MT5 کامپیوتر شما وابسته نیست. تعویض خودکار فقط بین منابع تنظیم‌شده و دارای دسترسی انجام می‌شود؛ تمام‌شدن سهمیه با اضافه‌کردن نام سرویس حل نمی‌شود." data-en="The site server connects directly to provider APIs; your computer’s MT5 is not required. Automatic failover uses configured, entitled sources only; adding a provider name does not restore an exhausted quota.">دریافت داده مستقیماً از سرور سایت به API سرویس انجام می‌شود و به MT5 کامپیوتر شما وابسته نیست. تعویض خودکار فقط بین منابع تنظیم‌شده و دارای دسترسی انجام می‌شود؛ تمام‌شدن سهمیه با اضافه‌کردن نام سرویس حل نمی‌شود.</p></div>
+      
+      <form id="marketDataForm">
+        <label>منبع طلا و بازار ارز<select name="provider" id="marketDataProvider"><option value="none" data-fa="Twelve Data غیرفعال" data-en="Twelve Data disabled">Twelve Data غیرفعال</option><option value="twelvedata">دوازده‌دیتا؛ دادهٔ مستقیم</option></select></label>
+        <label>کلید مرکزی داده<input name="api_key" id="marketDataKey" type="password" dir="ltr" autocomplete="new-password" placeholder="کلید حساب دوازده‌دیتا"></label>
+        <button class="primary">ذخیره منبع داده</button>
+      </form>
+      <p id="marketDataMessage"></p>
+    </section>
+
+    <section class="panel adminSection">
+      <div><span class="kicker">OANDA v20</span><h2 data-fa="منبع دوم طلا و فارکس" data-en="Second gold and forex source">منبع دوم طلا و فارکس</h2><p class="muted" data-fa="این اتصال فقط قیمت می‌خواند و سفارشی ارسال نمی‌کند. دسترسی نماد به حساب OANDA بستگی دارد. محیط Practice با برچسب آزمایشی نمایش داده می‌شود و وارد موتور سیگنال واقعی نمی‌شود." data-en="This connection only reads prices and never places orders. Instrument access depends on the OANDA account. Practice data is labelled and excluded from the live signal engine.">این اتصال فقط قیمت می‌خواند و سفارشی ارسال نمی‌کند. دسترسی نماد به حساب OANDA بستگی دارد. محیط Practice با برچسب آزمایشی نمایش داده می‌شود و وارد موتور سیگنال واقعی نمی‌شود.</p><p id="oandaStatus" class="muted"></p></div>
+      <form id="oandaForm">
+        <label class="checkField"><input name="enabled" type="checkbox"><span data-fa="فعال‌کردن اتصال" data-en="Enable connection">فعال‌کردن اتصال</span></label>
+        <label><span data-fa="محیط حساب" data-en="Account environment">محیط حساب</span><select name="environment"><option value="live">Live</option><option value="practice">Practice</option></select></label>
+        <label class="wideField"><span data-fa="توکن OANDA؛ خالی یعنی حفظ مقدار ذخیره‌شده" data-en="OANDA token; leave blank to keep the saved value">توکن OANDA؛ خالی یعنی حفظ مقدار ذخیره‌شده</span><input name="token" type="password" dir="ltr" maxlength="512" autocomplete="new-password"></label>
+        <button class="primary" data-fa="ذخیره اتصال" data-en="Save connection">ذخیره اتصال</button>
+      </form><p id="oandaMessage" role="status"></p>
+    </section>
+
+    <section class="panel adminSection">
+      <div><span class="kicker">اتصال کمکی و اختیاری</span><h2>هشدار تریدینگ‌ویو</h2><p class="muted">موتور مستقل سرور بدون این اتصال کار می‌کند. این بخش فقط برای دریافت نسخهٔ کمکی هشدار اندیکاتور است؛ به حساب معاملاتی وصل نمی‌شود و هیچ سفارشی باز نمی‌کند.</p><p id="webhookStatus" class="muted">در حال بررسی…</p></div>
+      <form id="webhookForm">
+        <label class="wideField">راز اتصال<input name="webhook_secret" type="password" dir="ltr" minlength="24" maxlength="200" pattern="[A-Za-z0-9_-]{24,200}" autocomplete="new-password" required placeholder="برای نمونه: Arash_Trade_2026_Secure_Key"></label>
+        <button class="primary">ذخیره راز اتصال</button>
+      </form>
+      <p id="webhookMessage"></p>
+    </section>
+
+    <section class="panel adminSection">
+      <div><span class="kicker">اعلان تلگرام</span><h2>ارسال خودکار سیگنال</h2><p class="muted">هر سیگنال تأییدشده فقط یک‌بار به گفت‌وگوی انتخابی ارسال می‌شود.</p></div>
+      <form id="telegramForm"><label>کلید ربات<input name="bot_token" type="password" dir="ltr" autocomplete="new-password" required></label><label>شناسه گفت‌وگو<input name="chat_id" dir="ltr" required></label><button class="primary">ذخیره تنظیمات تلگرام</button></form>
+      <p id="telegramMessage"></p>
+    </section>
+
+    <section class="panel adminSection">
+      <div><span class="kicker">مجوز رایگان مدیر</span><h2>ساخت حساب رایگان توسط مدیر</h2><p class="muted">این مسیر پرداخت ۵۰ تتر، TxID و مرحله پرداخت را دور می‌زند و حساب را بلافاصله فعال می‌کند. دلیل اعطا برای گزارش مدیریتی ثبت می‌شود.</p></div>
+      <form id="userForm">
+        <label>نام نمایشی<input name="display_name" minlength="2" maxlength="80" required></label>
+        <label>نام کاربری<input name="username" dir="ltr" minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.-]+" required></label>
+        <label>ایمیل<input name="email" dir="ltr" type="email" required></label>
+        <label>شماره تلفن (اختیاری)<input name="phone" dir="ltr" type="tel" placeholder="+989121234567"></label>
+        <label>کد دوحرفی کشور<input name="country" dir="ltr" minlength="2" maxlength="2" pattern="[A-Za-z]{2}" placeholder="IR" required></label>
+        <label>رمز اولیه<input name="password" dir="ltr" type="password" minlength="8" autocomplete="new-password" required></label>
+        <label>مدت دسترسی رایگان (روز)<input name="access_days" dir="ltr" type="number" min="1" max="3650" value="30" required></label>
+        <label class="wideField">دلیل اعطای حساب رایگان<textarea name="grant_reason" minlength="3" maxlength="300" placeholder="مثلاً: حساب آزمایشی همکار" required></textarea></label>
+        <label class="checkField"><input name="email_verified" type="checkbox">ایمیل را مدیر تأیید کرده است</label>
+        <button class="primary">ساخت و فعال‌سازی بدون پرداخت</button>
+      </form>
+      <p id="userMessage"></p>
+    </section>
+    <section class="panel adminSection">
+      <div><span class="kicker">عضویت پولی</span><h2 data-fa="پرداخت تتر" data-en="USDT payments">پرداخت تتر</h2><p class="muted">فقط آدرس عمومی دریافت را وارد کنید؛ کلید خصوصی یا عبارت بازیابی هرگز نباید در سایت ذخیره شود.</p><p id="membershipStatus" class="muted">در حال بررسی…</p></div>
+      <form id="membershipForm">
+        <label><span data-fa="روش تشخیص پرداخت" data-en="Payment matching">روش تشخیص پرداخت</span><select name="payment_mode" id="membershipPaymentMode"><option value="dedicated_address" data-fa="آدرس اختصاصی هر فاکتور" data-en="One address per invoice">آدرس اختصاصی هر فاکتور</option><option value="shared_amount" data-fa="یک آدرس مشترک؛ مبلغ دقیق هر فاکتور" data-en="One shared address; exact invoice amount">یک آدرس مشترک؛ مبلغ دقیق هر فاکتور</option></select></label>
+        <label><span data-fa="شبکهٔ پرداخت" data-en="Payment network">شبکهٔ پرداخت</span><select name="network" id="membershipNetwork"><option value="ERC20">Ethereum · ERC20</option><option value="TRC20">Tron · TRC20</option></select></label>
+        <label id="dedicatedWalletFields" class="wideField"><span data-fa="آدرس‌های اختصاصی پرداخت؛ هر خط یک آدرس عمومی تازه" data-en="Dedicated payment addresses; one new public address per line">آدرس‌های اختصاصی پرداخت؛ هر خط یک آدرس عمومی تازه</span><textarea name="invoice_wallets" id="invoiceWallets" dir="ltr" rows="5" placeholder="T..."></textarea><small data-fa="فقط آدرس‌های متعلق به خودتان و کنارگذاشته‌شده برای این سایت. هر آدرس به یک سفارش اختصاص می‌یابد و دوباره استفاده نمی‌شود. کلید خصوصی وارد نکنید. ثبت‌نام پولی به این فهرست نیاز دارد." data-en="Use your own addresses reserved for this site. Each address is assigned to one invoice and never reused. Never enter private keys. Paid registration requires this list.">فقط آدرس‌های متعلق به خودتان و کنارگذاشته‌شده برای این سایت. هر آدرس به یک سفارش اختصاص می‌یابد و دوباره استفاده نمی‌شود. کلید خصوصی وارد نکنید. ثبت‌نام پولی به این فهرست نیاز دارد.</small></label>
+        <label>مبلغ عضویت (USDT)<input name="amount_usdt" id="membershipAmount" type="number" min="1" max="100000" step="0.01" dir="ltr" value="50" required></label>
+        <label>مدت دسترسی هر پرداخت (روز)<input name="duration_days" id="membershipDuration" type="number" min="1" max="3650" dir="ltr" value="30" required></label>
+        <label id="sharedWalletFields" class="wideField hidden">
+          <span data-fa="آدرس مشترک دریافت تتر (ERC20)" data-en="Shared USDT receiving address (ERC20)">آدرس مشترک دریافت تتر (ERC20)</span>
+          <input name="wallet_address" id="membershipWallet" dir="ltr" maxlength="42" placeholder="0x…" spellcheck="false">
+          <small data-fa="همهٔ واریزها به این آدرس می‌رسند. مبلغ دقیق هر فاکتور با چند رقم اعشار مشخص می‌شود." data-en="All payments go to this address. Each invoice has its own exact amount, including decimal digits.">همهٔ واریزها به این آدرس می‌رسند. مبلغ دقیق هر فاکتور با چند رقم اعشار مشخص می‌شود.</small>
+        </label>
+        <label>کلید TronGrid (اختیاری)<input name="trongrid_api_key" type="password" dir="ltr" autocomplete="new-password"></label>
+        <label class="checkField"><input name="enabled" type="checkbox" id="membershipEnabled">فعال‌کردن ثبت‌نام پولی</label>
+        <button class="primary">ذخیره تنظیمات عضویت</button>
+      </form><p id="membershipMessage"></p>
+      <div id="adminPaymentPreview" class="adminPaymentPreview" hidden>
+        <div><strong data-fa="پیش‌نمایش آدرس تنظیم‌شده" data-en="Configured address preview">پیش‌نمایش آدرس تنظیم‌شده</strong><p id="adminPaymentNetwork"></p><code id="adminPaymentWallet" dir="ltr"></code><p data-fa="مقصد پرداخت هر سفارش، آدرس درج‌شده در صورتحساب همان سفارش است." data-en="Use the address on the specific invoice for each payment.">مقصد پرداخت هر سفارش، آدرس درج‌شده در صورتحساب همان سفارش است.</p></div>
+        <canvas id="adminPaymentQR" role="img" aria-label="Wallet QR code"></canvas>
+      </div>
+    </section>
+    <section class="panel adminSection">
+      <div><span class="kicker">مدیریت حساب‌ها</span><h2>کاربران و تاریخ دسترسی</h2><p class="muted">مشخصات، رمز، وضعیت و تاریخ انقضا را ویرایش کنید یا حساب غیرمدیر را برای همیشه پاک کنید.</p></div>
+      <div class="membershipReport"><button id="refreshUsers" type="button">تازه‌سازی کاربران</button><div id="usersReport">در حال دریافت حساب‌ها…</div></div>
+    </section>
+    <section class="panel adminSection">
+      <div><span class="kicker">فعال‌سازی حساب</span><h2>ارسال کد با ایمیل SMTP</h2><p class="muted">برای Gmail باید App Password بسازید؛ رمز اصلی ایمیل را وارد نکنید.</p><p id="smtpStatus" class="muted">در حال بررسی…</p></div>
+      <form id="smtpForm">
+        <label>SMTP Host<input name="host" id="smtpHost" dir="ltr" placeholder="smtp.gmail.com" required></label>
+        <label>Port<input name="port" id="smtpPort" type="number" min="1" max="65535" dir="ltr" value="587" required></label>
+        <label>Security<select name="security" id="smtpSecurity"><option value="starttls">STARTTLS</option><option value="ssl">SSL/TLS</option><option value="plain">Plain</option></select></label>
+        <label>SMTP Username<input name="username" id="smtpUsername" dir="ltr" autocomplete="username" required></label>
+        <label>SMTP Password / App Password<input name="password" type="password" dir="ltr" autocomplete="new-password" placeholder="برای حفظ رمز قبلی خالی بگذارید"></label>
+        <label>ایمیل فرستنده<input name="sender" id="smtpSender" type="email" dir="ltr" required></label>
+        <button class="primary">ذخیره تنظیمات ایمیل</button>
+      </form><p id="smtpMessage"></p>
+    </section>
+    <section class="panel adminSection">
+      <div><span class="kicker">گزارش عضویت</span><h2>ثبت‌نام‌ها و پرداخت‌ها</h2><p class="muted">TxID کامل برای کنترل حسابداری مدیر نمایش داده می‌شود.</p></div>
+      <div class="membershipReport"><button id="refreshMembershipReport" type="button">تازه‌سازی گزارش</button><div id="membershipReport">هنوز گزارشی دریافت نشده است.</div></div>
+    </section>
+  </main>
+  <dialog id="accountDialog" class="accountDialog">
+    <form id="accountEditForm" method="dialog">
+      <input name="id" type="hidden">
+      <h3 class="wideField">ویرایش حساب کاربر</h3>
+      <label>نام نمایشی<input name="display_name" required></label>
+      <label>نام کاربری<input name="username" dir="ltr" required></label>
+      <label>ایمیل<input name="email" type="email" dir="ltr" required></label>
+      <label>تلفن<input name="phone" type="tel" dir="ltr"></label>
+      <label>کشور<input name="country" maxlength="2" dir="ltr" required></label>
+      <label>تاریخ پایان دسترسی<input name="membership_expires_at" type="datetime-local" dir="ltr"></label>
+      <label>رمز جدید (اختیاری)<input name="new_password" type="password" minlength="8" dir="ltr" autocomplete="new-password"></label>
+      <label class="checkField"><input name="active" type="checkbox">حساب فعال باشد</label>
+      <label class="checkField"><input name="email_verified" type="checkbox">ایمیل تأییدشده</label>
+      <p id="accountEditMessage" class="wideField"></p>
+      <menu><button id="cancelAccountEdit" type="button">انصراف</button><button class="primary" type="submit">ذخیره تغییرات</button></menu>
+    </form>
+  </dialog>
+  <script src="/static/i18n.js?v=00e6decfcb317c98"></script><script src="/static/guidance.js?v=95d313bfc66f3176"></script><script src="/static/vendor/qrcode-generator-2.0.4.js?v=79ec86f82856005b"></script><script src="/static/payment-qr.js?v=7098aa5eaf70dd23"></script><script src="/static/admin-page.js?v=5aa91c37ce52710d"></script>
+<script src="/static/readiness.js?v=bcc52c6e6b11f38e"></script><script src="/static/launch-readiness.js?v=653a4fe2a6f4c08d"></script><script src="/static/ai-alerts.js?v=3b00a1581a39710b"></script></body>
+</html>

@@ -1,0 +1,69 @@
+.tradeResearchPage .researchActions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:18px 0}
+.tradeResearchPage .researchActions button{min-height:44px;max-width:100%;padding:10px 16px;white-space:normal;line-height:1.6}
+.tradeResearchPage .researchActions .primary{height:auto;min-width:200px}
+.tradeResearchPage .researchSourceDetails{margin:16px 0;color:#a8bbd3;overflow-wrap:anywhere}
+.tradeResearchPage .researchSourceDetails summary{cursor:pointer;font-size:13px}
+.tradeResearchPage .researchDirectionChoice{display:flex;align-items:center;gap:10px;line-height:1.8;margin:16px 0}
+.tradeResearchPage .researchDirectionChoice input{width:20px;height:20px;flex:0 0 20px}
+.tradeResearchPage .reportTable td{white-space:normal;min-width:95px;max-width:300px;overflow-wrap:anywhere}
+.tradeResearchPage #researchApproval{border-inline-start:3px solid #d4a452;padding:10px 14px;background:#171a22}
+.tradeResearchPage #researchMessage{min-height:28px}
+.tradeResearchPage input:disabled,.tradeResearchPage select:disabled{opacity:.65}
+body:has(.tradeResearchPage) .topbar{height:auto;min-height:72px;padding-block:12px;gap:16px;flex-wrap:wrap}
+body:has(.tradeResearchPage) .topbar nav{min-width:0}
+@media(max-width:620px){.tradeResearchPage .researchActions button{width:100%}.tradeResearchPage .researchActions .primary{min-width:0}.tradeResearchPage .reportCards{grid-template-columns:minmax(0,1fr)}body:has(.tradeResearchPage) .topbar nav{width:100%;gap:6px}}
+
+.tradeResearchPage .researchNavigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px 22px;
+}
+.tradeResearchPage .researchNavigation a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: #f0c687;
+  text-decoration: none;
+  border: 1px solid #3c526f;
+  border-radius: 9px;
+}
+.tradeResearchPage .researchNavigation a:hover,
+.tradeResearchPage .researchNavigation a:focus-visible {
+  border-color: currentColor;
+  text-decoration: underline;
+}
+.tradeResearchPage > section[id] {
+  scroll-margin-block-start: 112px;
+}
+.tradeResearchPage #researchVerdict:not(:empty) {
+  padding: 10px 14px;
+  border-inline-start: 3px solid #6f9bc4;
+  border-radius: 6px;
+  background: #142131;
+  line-height: 1.8;
+}
+.tradeResearchPage .researchMetricHelp {
+  margin-block: 14px;
+  color: #bdcce1;
+}
+.tradeResearchPage .researchMetricHelp summary {
+  cursor: pointer;
+  padding-block: 6px;
+  font-weight: 600;
+}
+.tradeResearchPage .researchMetricHelp dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px 20px;
+  margin: 8px 0 0;
+}
+.tradeResearchPage .researchMetricHelp dt {
+  color: #eef4fc;
+  font-weight: 600;
+}
+.tradeResearchPage .researchMetricHelp dd {
+  margin: 2px 0 0;
+  line-height: 1.75;
+}

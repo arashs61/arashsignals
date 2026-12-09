@@ -1,0 +1,109 @@
+"""Publication tracking requires uninterrupted bars; frozen research stays intact.
+
+The original evaluator remains byte-for-byte compatible with its v51 research
+receipt. This production wrapper feeds only a contiguous observed prefix, then
+pauses an unresolved active position rather than inferring an unseen outcome.
+"""
+from market_sessions import next_scheduled_open
+from trade_tracker import (
+    ACTIVE_STATES, _event, _finite_price, evaluate_tracking, sql_time, timeframe_seconds,
+)
+
+
+def _evaluate_observed_open_order(signal, tracking, candles, now_timestamp, timeframe_map):
+    """Apply known opening-price ordering while keeping the frozen evaluator intact."""
+    if not candles:
+        return evaluate_tracking(signal, tracking, candles, now_timestamp, timeframe_map)
+    direction = 1 if str(signal['side']).upper() == 'LONG' else -1
+    stop = _finite_price(signal['stop'])
+    targets = tuple(_finite_price(signal[key]) for key in ('tp1', 'tp2', 'tp3'))
+    state, events, block_start = tracking, [], 0
+
+    def advance(block):
+        nonlocal state
+        state, emitted = evaluate_tracking(signal, state, block, now_timestamp, timeframe_map)
+        events.extend(emitted)
+
+    for index, bar in enumerate(candles):
+        opening = _finite_price(bar['open'])
+        favorable = _finite_price(bar['high' if direction == 1 else 'low'])
+        adverse = _finite_price(bar['low' if direction == 1 else 'high'])
+        # Bars that cannot contain both a stop and a target already have a
+        # unique legacy outcome. Evaluate contiguous runs of them together.
+        inside_zone = direction * (opening - stop) > 0 and direction * (opening - targets[0]) < 0
+        if direction * (adverse - stop) > 0 or direction * (favorable - targets[0]) < 0 or inside_zone:
+            continue
+        if block_start < index:
+            advance(candles[block_start:index])
+        if state.get('status') in {'OPEN', 'PARTIAL'}:
+            if direction * (opening - stop) <= 0 or direction * (opening - targets[-1]) >= 0:
+                # Open alone proves the trade ended before later intrabar prices.
+                advance([{**bar, 'high': opening, 'low': opening, 'close': opening}])
+            else:
+                stage = int(state.get('target_stage') or 0)
+                while stage < len(targets) and direction * (opening - targets[stage]) >= 0:
+                    stamp = int(bar['time'])
+                    stage += 1
+                    state = {**state, 'target_stage': stage, f'tp{stage}_hit_at': sql_time(stamp)}
+                    events.append(_event(f'TP{stage}', stamp, targets[stage - 1],
+                                         f'هدف {stage} در قیمت بازشدن کندل محقق شد.'))
+                advance([bar])
+        elif state.get('status', 'PENDING_ENTRY') == 'PENDING_ENTRY':
+            advance([bar])
+        if state['status'] not in ACTIVE_STATES:
+            return state, events
+        block_start = index + 1
+    if block_start < len(candles):
+        advance(candles[block_start:])
+    return state, events
+
+
+def evaluate_observed_tracking(signal, tracking, candles, now_timestamp, timeframe_map):
+    first=int(signal.get('tracking_expected_first_open') or 0)
+    if first<=0:
+        return evaluate_tracking(signal,tracking,candles,now_timestamp,timeframe_map)
+    state=dict(tracking or {})
+    status=state.get('status','PENDING_ENTRY')
+    if status not in {'PENDING_ENTRY','OPEN','PARTIAL'}:
+        return evaluate_tracking(signal,tracking,candles,now_timestamp,timeframe_map)
+    seconds=timeframe_seconds(signal.get('timeframe','5'),timeframe_map)
+    last=int(state.get('last_candle_time') or 0)
+    expected=last+seconds if status in {'OPEN','PARTIAL'} and last else first
+    provider=signal.get('data_provider') or state.get('provider')
+    symbol=signal.get('source_symbol') or signal.get('symbol')
+
+    def scheduled(stamp):
+        return next_scheduled_open(str(provider or '').upper(),symbol,stamp,seconds)
+
+    bars=sorted((dict(bar) for bar in candles if int(bar.get('time',0))>=int(signal.get('signal_time')or 0)
+                 and int(bar.get('time',0))>=last),key=lambda bar:int(bar['time']))
+    if status=='PENDING_ENTRY':
+        next_bar=scheduled(first)
+        if bars:
+            observed=int(bars[0]['time'])
+            if observed>=first and (observed-first)%seconds==0:
+                next_bar=min(next_bar,observed)
+        if first<next_bar:
+            signal={**signal,'signal_time':next_bar,'tracking_expected_first_open':next_bar}
+            expected=next_bar
+    prefix=[];gap=False
+    for bar in bars:
+        stamp=int(bar['time'])
+        if stamp==last and last:
+            prefix.append(bar);continue
+        if stamp<expected:
+            continue
+        if stamp!=expected and ((stamp-expected)%seconds or stamp>scheduled(expected)):
+            gap=True;break
+        prefix.append(bar);expected=stamp+seconds
+    if state.get('last_error')=='tracking_history_unavailable' and any(int(b['time'])>last for b in prefix):
+        state['last_error']=''
+    result,events=_evaluate_observed_open_order(signal,state,prefix,now_timestamp,timeframe_map)
+    if result['status'] in {'OPEN','PARTIAL'}:
+        latest=int(result.get('last_candle_time')or 0)
+        # A feed may return only the previously seen candle, or stop after a
+        # contiguous but stale prefix. Neither proves the later closed bars.
+        missing_closed=latest and int(now_timestamp)>=scheduled(latest+seconds)+seconds
+        if (gap or missing_closed) and not result.get('last_error'):
+            result['last_error']='tracking_history_unavailable'
+    return result,events

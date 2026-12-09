@@ -1,0 +1,11 @@
+# Build the matching web image first. Only this isolated image installs Torch.
+ARG ARASH_FORWARD_WEB_IMAGE=arash-ai-v12:ready69-siteaudit
+FROM ${ARASH_FORWARD_WEB_IMAGE}
+USER root
+COPY requirements-kronos.txt /app/requirements-kronos.txt
+RUN python -m pip install --require-hashes --timeout 120 --retries 3 --extra-index-url https://download.pytorch.org/whl/cpu -r /app/requirements-kronos.txt
+ENV OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
+USER arash
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 CMD python -c "import sqlite3,time; c=sqlite3.connect('file:/spool/kronos_forecasts.db?mode=ro',uri=True); r=c.execute('SELECT state,updated FROM kronos_worker WHERE id=1').fetchone(); assert r and r[0]!='failed' and time.time()-r[1]<120"
+ENTRYPOINT ["python", "kronos_worker.py"]
+CMD ["--data-dir", "/spool", "--model-root", "/models"]

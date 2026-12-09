@@ -1,0 +1,11 @@
+#prospectiveEvaluation{scroll-margin-top:20px}
+#prospectiveEvaluation .prospectiveCohort{border-top:1px solid #33445c;margin-top:24px;padding-top:20px;min-width:0}
+#prospectiveEvaluation .prospectiveCohort h3{font-size:19px;line-height:1.7;overflow-wrap:anywhere}
+#prospectiveEvaluation .prospectiveState{border-inline-start:3px solid #d4a452;background:#171a22;padding:10px 14px}
+#prospectiveEvaluation .prospectiveDetails{margin:16px 0;overflow-wrap:anywhere;line-height:1.9}
+#prospectiveEvaluation .prospectiveDetails summary{cursor:pointer;color:#a8bbd3}
+#prospectiveEvaluation .prospectiveDetails dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr);gap:8px 16px}
+#prospectiveEvaluation .prospectiveDetails dt{color:#a8bbd3}
+#prospectiveEvaluation .prospectiveDetails dd{margin:0;unicode-bidi:plaintext;overflow-wrap:anywhere}
+#prospectiveEvaluation #prospectiveMessage{min-height:28px}
+@media(max-width:620px){#prospectiveEvaluation .prospectiveDetails dl{grid-template-columns:minmax(0,1fr)}#prospectiveEvaluation .prospectiveDetails dd{margin-bottom:10px}}

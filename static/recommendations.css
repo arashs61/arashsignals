@@ -1,0 +1,45 @@
+.recommendationsPanel{padding:20px;margin:16px 0;border-color:#69501f!important;scroll-margin-top:110px}
+.recommendationHead{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.recommendationHead>div:first-child{flex:1 1 450px;min-width:0}
+.recommendationHead h2{font-size:24px;line-height:1.6;margin:0 0 8px;color:var(--accent-soft,#ffd486)}
+.recommendationHead p{font-size:14px;line-height:1.9;margin:0;color:#bac6d6}
+.recommendationControls{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.recommendationControls label{display:grid;gap:6px;font-size:13px;color:#aab6c7}
+.recommendationControls select{min-width:130px}
+.recommendationControls button{min-width:220px;min-height:46px;height:auto;padding:10px 16px;line-height:1.7}
+.recommendationGuide,.recommendationRankingNote{font-size:12px;line-height:1.9;color:#9dabbe}
+.recommendationStatus{padding:11px 14px;border:1px solid #3d4b60;border-radius:9px;font-size:14px;line-height:1.9;background:#080f1a;overflow-wrap:anywhere}
+.recommendationEmpty{padding:12px;color:#f7d394;background:#221b0e;border:1px solid #634f28;border-radius:10px;font-size:14px;line-height:1.9}
+.recommendationGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.recommendationCard{min-width:0;display:flex;flex-direction:column;gap:12px;padding:17px;border:1px solid #294737;border-radius:13px;background:linear-gradient(150deg,#0d1c20,#0b111b)}
+.recommendationCard.short{border-color:#613845;background:linear-gradient(150deg,#211521,#0b111b)}
+.recommendationCard.watch{border-color:#554526;background:#101720}
+.recommendationCardHead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.recommendationCardHead>b{direction:ltr;font:700 17px/1.7 Consolas,monospace}
+.recommendationBadge{border-radius:6px;padding:4px 9px;font-size:12px;line-height:1.8;color:#67e4b7;background:#10352a}
+.short .recommendationBadge{background:#361b25;color:#ff9bab}
+.watch .recommendationBadge{background:#332b17;color:#e5c887}
+.recommendationCard p{margin:0;font-size:13px;line-height:1.9}
+.recommendationReason{color:#c4d0df;min-height:3.8em}
+.recommendationMetrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.recommendationMetrics>div{display:grid;gap:6px;min-width:0;background:#090f19;border:1px solid #293448;border-radius:8px;padding:10px}
+.recommendationMetrics small{font-size:12px;color:#91a1b7}
+.recommendationMetrics b{font:700 18px/1.6 Consolas,monospace;direction:ltr;text-align:start}
+.recommendationPlan{margin:0;display:grid;gap:6px}
+.recommendationPlan>div{display:flex;justify-content:space-between;gap:15px;align-items:center;border-bottom:1px solid #233047;padding-block:6px}
+.recommendationPlan dt{font-size:13px;color:#a7b7cb}
+.recommendationPlan dd{margin:0;font:700 15px/1.6 Consolas,monospace;direction:ltr;overflow-wrap:anywhere}
+.recommendationMeta{color:#9dacc1;font-size:12px!important;overflow-wrap:anywhere}
+.recommendationEvidence summary,.recommendationWatch>summary,.recommendationDiagnostics>summary{cursor:pointer;line-height:1.9;color:#eac582;font-size:13px}
+.recommendationEvidence p{margin-top:9px;color:#aebbcf}
+.recommendationChartLink{display:block;text-align:center;border:1px solid #796131;border-radius:9px;background:#281f0e;color:#ffdc9c;text-decoration:none;padding:10px;font-size:14px;margin-top:auto}
+.recommendationChartLink:hover{background:#473418}
+.recommendationWatch,.recommendationDiagnostics{border-top:1px solid #344057;margin-top:18px;padding-top:13px}
+.recommendationWatch>summary{font-size:15px;margin-bottom:12px}
+.recommendationDiagnostics ul{padding-inline-start:23px;color:#b9c6d7;font-size:13px;line-height:2}
+.recommendationsPanel [hidden]{display:none!important}
+.recommendationsNav{color:var(--accent-soft,#ffd486)!important;border-color:#6c5428!important}
+@media(max-width:1180px){.recommendationGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.recommendationsPanel{padding:14px}.recommendationGrid{grid-template-columns:1fr}.recommendationControls{width:100%;align-items:stretch}.recommendationControls label,.recommendationControls button{flex:1 1 180px}.recommendationHead h2{font-size:22px}.recommendationCard{padding:14px}.recommendationReason{min-height:0}}
+
+.ideasPage{max-width:1440px}.ideasPage .recommendationsPanel{margin-top:18px}.aiNewsChoice{display:flex;gap:10px;align-items:center;margin:18px 0;line-height:1.8}.aiNewsChoice input{width:18px;height:18px;flex:0 0 auto}.newsEvidence a{color:#80c8fa;overflow-wrap:anywhere}.newsEvidence li{margin:12px 0;line-height:1.7}.externalReview{padding:12px;border:1px solid #35516d;border-radius:12px;line-height:1.8}.ideasPage p{white-space:normal;overflow-wrap:anywhere}@media(max-width:640px){.ideasPage{padding:12px}.recommendationControls{width:100%}.topbar nav{flex-wrap:wrap;gap:10px}}

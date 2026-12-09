@@ -1,0 +1,22 @@
+.outcomeResearchPanel{margin:12px 0 16px;border:1px solid var(--line,#263244);border-radius:12px;background:#0b121d;font-size:12px;line-height:1.9;min-width:0;overflow-wrap:anywhere}
+.outcomeResearchDetails>summary{padding:12px 14px;cursor:pointer;display:list-item}
+.outcomeResearchDetails>summary:focus-visible{outline:2px solid var(--gold,#f9b13b);outline-offset:3px;border-radius:10px}
+.outcomeResearchTitle{font-size:13px;font-weight:700;margin-inline-end:16px}
+.outcomeResearchStatus{display:inline-block;color:var(--muted,#a1aec0);font-size:11px}
+.outcomeResearchPanel[data-state="stale"] .outcomeResearchStatus{color:var(--gold,#f9b13b)}
+.outcomeResearchBody{padding:0 14px 14px;border-top:1px solid var(--line,#263244)}
+.outcomeResearchPanel p{font-size:12px;line-height:1.9;margin:8px 0}
+.outcomeResearchPanel h3{font-size:13px;line-height:1.8;margin:0 0 6px}
+.outcomeResearchSource{font-family:inherit;font-size:11px!important;unicode-bidi:plaintext;color:var(--muted,#a1aec0)}
+.outcomeResearchTargets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.outcomeResearchTarget{border:1px solid var(--line,#263244);border-radius:9px;padding:12px;min-width:0}
+.outcomeResearchProbability{font-size:20px;line-height:1.5;font-variant-numeric:tabular-nums;display:block;direction:ltr;text-align:start}
+.outcomeResearchTime{font-weight:600}
+.outcomeResearchMuted{color:var(--muted,#a1aec0);font-size:11px!important}
+.outcomeResearchContext{margin-top:14px;border-top:1px solid var(--line,#263244);padding-top:12px}
+.outcomeResearchMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.outcomeResearchMetrics>div{min-width:0;background:#080e17;border:1px solid var(--line,#263244);border-radius:8px;padding:9px}
+.outcomeResearchMetrics dt{color:var(--muted,#a1aec0);font-size:11px}
+.outcomeResearchMetrics dd{font-size:12px;font-weight:700;margin:5px 0 0;font-variant-numeric:tabular-nums;unicode-bidi:plaintext}
+.outcomeResearchMeaning{border-top:1px solid var(--line,#263244);padding-top:10px;color:var(--muted,#a1aec0);font-size:11px!important}
+@media(max-width:700px){.outcomeResearchTargets,.outcomeResearchMetrics{grid-template-columns:1fr}.outcomeResearchStatus{display:block;margin-top:4px}.outcomeResearchTitle{margin-inline-end:0}}

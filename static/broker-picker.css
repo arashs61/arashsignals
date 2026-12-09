@@ -1,0 +1,7 @@
+.brokerQuickSelect .brokerFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:12px;align-items:end;min-width:0}
+.brokerQuickSelect .brokerFields>label{display:flex;flex-direction:column;gap:8px;min-width:0}
+.brokerQuickSelect .brokerFields select{display:block;width:100%;min-width:0;max-width:100%;min-height:46px;font-size:16px;color:var(--text,#eef2f9);background:var(--panel,#0d1726);border:1px solid var(--line,#2a3b54);border-radius:10px;padding:10px 12px}
+.brokerQuickSelect .brokerFields>button{min-height:46px;align-self:end}
+.brokerQuickSelect .brokerFields>button:disabled{opacity:.6;cursor:default}
+.brokerQuickSelect .brokerQuickStatus{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){.brokerQuickSelect .brokerFields{grid-template-columns:minmax(0,1fr)}.brokerQuickSelect .brokerFields>button{width:100%}}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-fa="ثبت‌نام | Arash AI" data-en="Register | Arash AI">ثبت‌نام | Arash AI</title>
+  <link rel="stylesheet" href="/static/style.css?v=148ae68ad1a2a083"><link rel="stylesheet" href="/static/register.css?v=cadb484f4ff4f428">
+<link rel="stylesheet" href="/static/sites-theme.css?v=9d9878060c558330"></head>
+<body class="arashTheme loginBody registrationBody">
+<main class="registrationCard">
+  <div class="registrationHead"><div class="logo">A</div><div><p class="kicker">ARASH AI · USDT</p><h1 data-fa="ساخت حساب کاربری" data-en="Create your account">ساخت حساب کاربری</h1></div></div>
+  <div class="steps"><span class="active" data-step-indicator="1" data-fa="۱. اطلاعات" data-en="1. Details">۱. اطلاعات</span><span data-step-indicator="2" data-fa="۲. تأیید ایمیل" data-en="2. Verify email">۲. تأیید ایمیل</span><span data-step-indicator="3" data-fa="۳. پرداخت" data-en="3. Payment">۳. پرداخت</span></div>
+  <section id="registrationUnavailable" class="noticeBox hidden"></section>
+  <form id="detailsForm" class="registrationGrid">
+    <label data-fa="نام و نام خانوادگی" data-en="Full name">نام و نام خانوادگی<input name="display_name" minlength="2" maxlength="80" autocomplete="name" required></label>
+    <label data-fa="نام کاربری انگلیسی" data-en="Username">نام کاربری انگلیسی<input name="username" dir="ltr" minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]+" autocomplete="username" required></label>
+    <label data-fa="ایمیل" data-en="Email">ایمیل<input name="email" type="email" dir="ltr" autocomplete="email" required></label>
+    <label data-fa="شماره تلفن با کد کشور (اختیاری)" data-en="Phone with country code (optional)">شماره تلفن با کد کشور (اختیاری)<input name="phone" type="tel" dir="ltr" autocomplete="tel" placeholder="+989121234567"></label>
+    <label data-fa="کشور" data-en="Country">کشور<select name="country" id="country" required></select></label>
+    <label data-fa="رمز عبور (حداقل ۸ نویسه)" data-en="Password (8+ characters)">رمز عبور (حداقل ۸ نویسه)<input name="password" type="password" dir="ltr" minlength="8" autocomplete="new-password" required></label>
+    <label data-fa="تکرار رمز عبور" data-en="Confirm password">تکرار رمز عبور<input name="confirm_password" type="password" dir="ltr" minlength="8" autocomplete="new-password" required></label>
+    <label class="terms"><input name="accept_terms" type="checkbox" required><span><span data-fa="شرایط استفاده، حریم خصوصی، ریسک معاملات و سیاست هزینه فعال‌سازی را می‌پذیرم." data-en="I accept the terms, privacy notice, trading-risk warning, and activation-fee policy.">شرایط استفاده، حریم خصوصی، ریسک معاملات و سیاست هزینه فعال‌سازی را می‌پذیرم.</span> <a href="/terms" target="_blank" data-fa="شرایط" data-en="Terms">شرایط</a> · <a href="/privacy" target="_blank" data-fa="حریم خصوصی" data-en="Privacy">حریم خصوصی</a></span></label>
+    <button class="primary wide" type="submit" data-fa="ارسال کد فعال‌سازی" data-en="Send activation code">ارسال کد فعال‌سازی</button>
+  </form>
+  <form id="verifyForm" class="stepPanel hidden">
+    <h2 data-fa="تأیید ایمیل" data-en="Verify email">تأیید ایمیل</h2><p id="verifyHint" class="muted"></p>
+    <label data-fa="کد شش‌رقمی" data-en="Six-digit code">کد شش‌رقمی<input name="code" inputmode="numeric" dir="ltr" minlength="6" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
+    <button class="primary" data-fa="تأیید ایمیل" data-en="Verify email">تأیید ایمیل</button>
+  </form>
+  <form id="paymentForm" class="stepPanel hidden">
+    <h2 data-fa="پرداخت عضویت" data-en="Membership payment">پرداخت عضویت</h2>
+    <div class="paymentFacts"><div><span data-fa="مبلغ سفارش (USDT)" data-en="Invoice amount (USDT)">مبلغ سفارش (USDT)</span><b id="paymentAmount" dir="ltr">—</b><section id="paymentAmountCopy" class="copyRow hidden"><input id="exactPaymentAmount" dir="ltr" inputmode="decimal" readonly spellcheck="false" aria-label="مبلغ دقیق سفارش به تتر"><button id="copyAmount" type="button" disabled data-fa="کپی مبلغ" data-en="Copy amount">کپی مبلغ</button></section></div><div><span data-fa="مدت دسترسی" data-en="Access period">مدت دسترسی</span><b id="paymentDuration">—</b></div><div class="paymentNetworkFact"><span data-fa="شبکهٔ همین سفارش" data-en="This invoice network">شبکهٔ همین سفارش</span><b id="paymentNetwork" dir="ltr">—</b></div></div>
+    <p id="paymentNetworkWarning" class="warningBox"></p>
+    <p id="paymentMinimum" class="paymentDetail"></p>
+    <div class="paymentWallet">
+      <div class="walletDetails">
+        <label><span data-fa="آدرس کیف پول مقصد همین سفارش" data-en="This invoice destination wallet">آدرس کیف پول مقصد همین سفارش</span><div class="copyRow"><textarea id="walletAddress" dir="ltr" rows="2" wrap="soft" readonly aria-label="Invoice wallet address" spellcheck="false"></textarea><button id="copyWallet" type="button" disabled data-fa="کپی آدرس" data-en="Copy address">کپی آدرس</button></div></label>
+        <p id="walletQRHint" class="paymentDetail"></p>
+        <p id="invoiceExpires" class="paymentDeadline" aria-live="polite"></p>
+        <p id="paymentConfirmations" class="paymentDetail"></p>
+      </div>
+      <div class="walletQRPanel"><canvas id="walletQR" hidden role="img" aria-label="Invoice wallet QR code"></canvas><button id="downloadWalletQR" type="button" disabled data-fa="دانلود QR" data-en="Download QR">دانلود QR</button><p id="qrUnavailable" class="formMessage" role="status"></p></div>
+    </div>
+    <label><span data-fa="شماره تراکنش (TxID)" data-en="Transaction ID (TxID)">شماره تراکنش (TxID)</span><input name="txid" dir="ltr" minlength="64" maxlength="64" pattern="[0-9a-fA-F]{64}" autocomplete="off" spellcheck="false" required><small id="txidHint"></small></label>
+    <button id="confirmPayment" class="primary" disabled data-fa="بررسی تراکنش و فعال‌سازی حساب" data-en="Verify payment and activate account">بررسی تراکنش و فعال‌سازی حساب</button>
+    <small data-fa="شمارهٔ تراکنشی را وارد کنید که مبلغ همین فاکتور را در مهلت پرداخت به آدرس بالا فرستاده است. هر TxID فقط برای یک فاکتور پذیرفته می‌شود." data-en="Enter the TxID for the payment that reached the address above by this invoice's deadline. Each TxID can be used for one invoice.">شمارهٔ تراکنشی را وارد کنید که مبلغ همین فاکتور را در مهلت پرداخت به آدرس بالا فرستاده است. هر TxID فقط برای یک فاکتور پذیرفته می‌شود.</small>
+  </form>
+  <p id="registrationMessage" class="formMessage" role="status" aria-live="polite"></p>
+  <p class="loginLink"><a href="/login" data-fa="قبلاً حساب دارید؟ ورود" data-en="Already have an account? Sign in">قبلاً حساب دارید؟ ورود</a></p>
+</main>
+<script src="/static/browser-storage.js?v=210a1cbe63204c9d"></script><script src="/static/i18n.js?v=00e6decfcb317c98"></script><script src="/static/vendor/qrcode-generator-2.0.4.js?v=79ec86f82856005b"></script><script src="/static/payment-qr.js?v=7098aa5eaf70dd23"></script><script src="/static/register.js?v=fc53b880447283e9"></script>
+</body></html>

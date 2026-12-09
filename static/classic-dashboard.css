@@ -1,0 +1,10 @@
+/* Ready18 original theme/layout is in unchanged style/sites-theme/current-dashboard sheets.
+Only preserve the later expiry indicator and responsive action links here. */
+.classicReady18 .entryWindowBanner{display:grid;grid-template-columns:1fr auto;gap:8px;padding:16px;margin:16px 0;border:1px solid #705934;border-radius:12px;background:#201b10;color:#ffe0a3}
+.classicReady18 .entryWindowBanner p{grid-column:1/-1;margin:0;line-height:1.8}
+.classicReady18 .entryTimer{font-size:22px;direction:ltr}
+.classicReady18 .entryWindowBanner[data-state=expired],.classicReady18 .entryWindowBanner[data-state=ended]{border-color:#a05060;background:#28161d}
+.classicReady18 .enhancedActions{display:flex;flex-wrap:wrap;gap:10px}
+.classicReady18 .enhancedActions a{color:#efca87;white-space:normal}
+.classicReady18 #priceForecastEvidence{overflow-wrap:anywhere}
+@media(max-width:680px){.classicReady18 .entryWindowBanner{grid-template-columns:1fr}.classicReady18 .topbar{flex-wrap:wrap}.classicReady18 .userBox{flex-wrap:wrap}}

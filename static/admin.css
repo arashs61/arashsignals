@@ -1,0 +1,12 @@
+.adminPanel{margin-top:20px;padding:18px;display:grid;grid-template-columns:.7fr 1.3fr;gap:24px;align-items:center}
+.accountPanel{margin-top:20px;padding:18px;display:grid;grid-template-columns:.7fr 1.3fr;gap:24px;align-items:center}
+.adminPanel h2{margin:6px 0}
+.accountPanel h2{margin:6px 0}
+.adminPanel form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px}
+.accountPanel form{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.adminPanel .primary{padding:0 18px}
+.accountPanel .primary{padding:0 18px}
+.adminPanel #userMessage{grid-column:1/-1;margin:0;font-size:11px;color:var(--green)}
+.accountPanel #passwordMessage{grid-column:1/-1;margin:0;font-size:11px}
+@media(max-width:900px){.adminPanel,.accountPanel{grid-template-columns:1fr}.adminPanel form,.accountPanel form{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.adminPanel form,.accountPanel form{grid-template-columns:1fr}}

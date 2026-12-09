@@ -1,0 +1,15 @@
+.chartNavigation{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-block:1px solid var(--line);background:#0b121d}
+.chartNavigation button{padding:8px 12px;min-height:36px;border:1px solid #33465e;border-radius:8px;background:#101c2c;color:#dce7f5;cursor:pointer}
+.chartNavigation button[aria-pressed="true"]{border-color:var(--green);color:var(--green);background:#102b27}
+.chartNavigation button:disabled{opacity:.45;cursor:wait}
+.chartNavigation button:focus-visible{outline:2px solid #86c8ff;outline-offset:2px}
+.chartNavigation #chartGoLive[data-detached="true"]{border-color:var(--gold);color:var(--gold)}
+.chartNavigation small{flex:1 1 290px;color:#a6b7cb;line-height:1.9;font-size:11px}
+.chartCanvas #tvChart{touch-action:none;direction:ltr;overscroll-behavior:contain}
+.chartCanvas .chartLegend{pointer-events:none}
+.chartHistory{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:#0b121d}
+.chartHistory p{flex:1 1 350px;min-width:0;margin:0;color:#a6b7cb;font-size:12px;line-height:1.9;overflow-wrap:anywhere}
+.chartHistory button{padding:8px 12px;min-height:36px;border:1px solid #33465e;border-radius:8px;background:#101c2c;color:#dce7f5;cursor:pointer}
+.chartHistory button:disabled{opacity:.55;cursor:default}
+.chartHistory button:focus-visible{outline:2px solid #86c8ff;outline-offset:2px}
+@media(max-width:620px){.chartNavigation{padding:9px;gap:6px}.chartNavigation button{flex:1;padding:8px;font-size:11px}.chartNavigation small{flex-basis:100%}}

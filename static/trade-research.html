@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پژوهش مدل معامله | Arash AI</title>
+<link rel="stylesheet" href="/static/style.css?v=148ae68ad1a2a083"><link rel="stylesheet" href="/static/sites-theme.css?v=9d9878060c558330"><link rel="stylesheet" href="/static/reports.css?v=9168b3042bb4db1d"><link rel="stylesheet" href="/static/trade-research.css?v=809e5ac6880da98f"><link rel="stylesheet" href="/static/prospective.css?v=22ce524a551afa67"><script src="/static/browser-storage.js?v=210a1cbe63204c9d"></script><script defer src="/static/prospective.js?v=1c53eb6a3e2337b9"></script><link rel="stylesheet" href="/static/outcome-research.css?v=ee8d8082462ffee3"><script defer src="/static/outcome-research.js?v=916da20ab4b48871"></script><script defer src="/static/trade-research.js?v=d44a33988fd643de"></script><script defer src="/static/low-tf-forward.js?v=cef456520236d298"></script></head>
+<body class="arashTheme"><header class="topbar"><div class="brand"><span class="logo">A</span><b>Arash AI</b></div><nav aria-label="Site sections"><a href="/dashboard" data-fa="چارت و سیگنال" data-en="Chart & signal">چارت و سیگنال</a><a href="/reports" data-fa="سوابق سایت" data-en="Site history">سوابق سایت</a><a href="/settings" data-fa="تنظیمات حساب" data-en="Account settings">تنظیمات حساب</a><button id="researchLanguage" type="button">English</button><form method="post" action="/logout"><button data-fa="خروج" data-en="Sign out">خروج</button></form></nav></header>
+<main class="reportsPage tradeResearchPage">
+<h1 id="researchPageTitle" data-fa="پژوهش مدل نتیجهٔ معامله" data-en="Trade outcome model research">پژوهش مدل نتیجهٔ معامله</h1>
+<p class="muted" data-fa="این صفحه بررسی می‌کند آیا مدل از میان موقعیت‌های فنی، طرح‌هایی را انتخاب می‌کند که بیشتر به هدف می‌رسند و پس از کسر هزینهٔ فرضی نتیجهٔ بهتری دارند. نتایج از شبیه‌سازی به دست می‌آیند." data-en="This page tests whether the model picks technical setups that hit their targets more often and perform better after assumed costs. The results are simulated.">این صفحه بررسی می‌کند آیا مدل از میان موقعیت‌های فنی، طرح‌هایی را انتخاب می‌کند که بیشتر به هدف می‌رسند و پس از کسر هزینهٔ فرضی نتیجهٔ بهتری دارند. نتایج از شبیه‌سازی به دست می‌آیند.</p>
+<nav class="researchNavigation" aria-labelledby="researchPageTitle">
+  <a href="#historicalEvaluation" data-fa="آزمون تاریخچه" data-en="Historical test">آزمون تاریخچه</a>
+  <a href="#savedResearch" data-fa="گزارش‌های ذخیره‌شده" data-en="Saved reports">گزارش‌های ذخیره‌شده</a>
+  <a href="#lowTfForward" data-fa="پایش خودکار فاصلهٔ TP" data-en="Automatic target tracking">پایش خودکار فاصلهٔ TP</a>
+  <a href="#prospectiveEvaluation" data-fa="پایش با قوانین ثابت" data-en="Fixed-rule tracking">پایش با قوانین ثابت</a>
+</nav>
+<section id="historicalEvaluation" class="panel" aria-labelledby="historicalTitle">
+<h2 id="historicalTitle" data-fa="آزمون تاریخچه" data-en="Historical test">آزمون تاریخچه</h2>
+<p class="muted" data-fa="مدیر می‌تواند مدل را با کندل‌های ذخیره‌شده آموزش دهد و روی بخش جداگانه‌ای از تاریخچه بسنجد. گزارش نشان می‌دهد موقعیت‌های انتخابی مدل و طرح‌های تحلیل فنی در همان آزمون چه نتیجه‌ای داشته‌اند." data-en="An admin can train the model on saved candles and evaluate it on a separate part of the archive. The report shows how the model's picks and the technical setups performed in the same test.">مدیر می‌تواند مدل را با کندل‌های ذخیره‌شده آموزش دهد و روی بخش جداگانه‌ای از تاریخچه بسنجد. گزارش نشان می‌دهد موقعیت‌های انتخابی مدل و طرح‌های تحلیل فنی در همان آزمون چه نتیجه‌ای داشته‌اند.</p>
+<form id="researchForm"><fieldset id="researchInputs" class="reportControls"><label><span data-fa="آرشیو نماد و تایم‌فریم" data-en="Symbol and timeframe archive">آرشیو نماد و تایم‌فریم</span><select id="researchDataset" aria-describedby="datasetNote"><option value="" data-fa="در حال دریافت آرشیو…" data-en="Loading archives…">در حال دریافت آرشیو…</option></select></label><label><span data-fa="هزینهٔ فرضی ورود و خروج (bps)" data-en="Assumed entry and exit cost (bps)">هزینهٔ فرضی ورود و خروج (bps)</span><input id="researchCost" type="number" min="0" max="600" step="0.1" value="10" required dir="ltr" aria-describedby="researchCostNote"></label></fieldset>
+<label class="researchDirectionChoice"><input id="researchDirection" type="checkbox"><span data-fa="مقایسه با مدل جهت فعلی (آزمون کندتر)" data-en="Compare current direction model (slower evaluation)">مقایسه با مدل جهت فعلی (آزمون کندتر)</span></label><p class="muted" data-fa="این مقایسه اختیاری، محاسبه بیشتری روی CPU سرور انجام می‌دهد و درخواست پولی تازه‌ای ایجاد نمی‌کند." data-en="This optional comparison uses extra server CPU and creates no new paid requests.">این مقایسه اختیاری، محاسبه بیشتری روی CPU سرور انجام می‌دهد و درخواست پولی تازه‌ای ایجاد نمی‌کند.</p>
+<p id="researchCostNote" class="muted" data-fa="۱۰ bps برابر ۰٫۱٪ ارزش معامله است. هزینهٔ فرضی را برای مجموع کارمزد، Spread و Slippage ورود و خروج وارد کنید. ۱۰ bps عدد نمونه است؛ هزینهٔ واقعی حساب به بروکر و نماد بستگی دارد." data-en="10 bps equals 0.1% of the trade value. Enter the assumed total entry and exit cost including fees, spread and slippage. The default is an example, not your actual cost.">۱۰ bps برابر ۰٫۱٪ ارزش معامله است. هزینهٔ فرضی را برای مجموع کارمزد، Spread و Slippage ورود و خروج وارد کنید. ۱۰ bps عدد نمونه است؛ هزینهٔ واقعی حساب به بروکر و نماد بستگی دارد.</p>
+<p id="datasetNote" role="status"></p><div id="datasetCoverage" class="reportCards"></div><details class="researchSourceDetails"><summary data-fa="هویت منبع داده" data-en="Data source identity">هویت منبع داده</summary><p id="datasetIdentity"></p></details>
+<div class="researchActions"><button id="trainResearch" class="primary" type="submit" disabled data-fa="اجرای آزمون تاریخچه" data-en="Run historical test">اجرای آزمون تاریخچه</button><button id="restoreResearch" type="button" data-fa="بررسی وضعیت و تازه‌سازی گزارش‌ها" data-en="Check status and refresh reports">بررسی وضعیت و تازه‌سازی گزارش‌ها</button><button id="cancelResearch" type="button" hidden data-fa="لغو آزمون" data-en="Cancel test">لغو آزمون</button></div></form>
+<p id="researchMessage" role="status" aria-live="polite"></p><progress id="researchProgress" max="100" value="0" hidden></progress><p class="muted" data-fa="بستن یا تازه‌سازی صفحه، کار سرور را لغو نمی‌کند. پس از برگشت، وضعیت کار خودتان بازیابی می‌شود." data-en="Closing or refreshing this page does not cancel server work. Your job status is recovered when you return.">بستن یا تازه‌سازی صفحه، کار سرور را لغو نمی‌کند. پس از برگشت، وضعیت کار خودتان بازیابی می‌شود.</p></section>
+<section id="savedResearch" class="panel" aria-labelledby="savedResearchTitle">
+<h2 id="savedResearchTitle" data-fa="گزارش‌های ذخیره‌شده" data-en="Saved reports">گزارش‌های ذخیره‌شده</h2>
+<p class="muted" data-fa="گزارش یک آزمون را باز کنید تا تعداد معاملات شبیه‌سازی‌شده، نتیجهٔ خالص و مقایسهٔ روش‌ها را ببینید." data-en="Open a test report to see the number of simulated trades, net returns and how the methods compare.">گزارش یک آزمون را باز کنید تا تعداد معاملات شبیه‌سازی‌شده، نتیجهٔ خالص و مقایسهٔ روش‌ها را ببینید.</p>
+<div id="researchRuns" class="reportTable" tabindex="0" role="region" aria-label="Saved evaluations"></div></section>
+<section id="researchReport" class="panel" hidden><h2 id="researchReportTitle"></h2><p id="researchReportScope"></p><p id="researchVerdict"></p><div id="researchMetrics" class="reportCards"></div><p id="researchApproval"></p><p id="researchExclusions"></p>
+<h3 data-fa="مقایسهٔ روش‌ها در همان آزمون" data-en="How the methods performed in the same test">مقایسهٔ روش‌ها در همان آزمون</h3><p id="benchmarkScope" class="muted"></p>
+<details class="researchMetricHelp">
+  <summary data-fa="اعداد جدول چه معنایی دارند؟" data-en="What do the numbers mean?">اعداد جدول چه معنایی دارند؟</summary>
+  <dl>
+    <div>
+      <dt data-fa="نرخ برد" data-en="Win rate">نرخ برد</dt>
+      <dd data-fa="درصد معاملات بسته‌شدهٔ همان ردیف که بعد از هزینهٔ فرضی سود داشته‌اند." data-en="The share of closed trades in that row with a positive result after assumed costs.">درصد معاملات بسته‌شدهٔ همان ردیف که بعد از هزینهٔ فرضی سود داشته‌اند.</dd>
+    </div>
+    <div>
+      <dt data-fa="میانگین خالص (R)" data-en="Average net result (R)">میانگین خالص (R)</dt>
+      <dd data-fa="میانگین سود یا زیان هر معامله بعد از هزینه. یک R برابر ریسک اولیهٔ معامله تا حد ضرر است." data-en="Average gain or loss per trade after costs. One R is the trade’s initial risk to its stop.">میانگین سود یا زیان هر معامله بعد از هزینه. یک R برابر ریسک اولیهٔ معامله تا حد ضرر است.</dd>
+    </div>
+    <div>
+      <dt data-fa="بیشترین افت (R)" data-en="Max drawdown (R)">بیشترین افت (R)</dt>
+      <dd data-fa="بزرگ‌ترین کاهش نتیجهٔ تجمعی از یکی از قله‌های قبلی در همین شبیه‌سازی." data-en="The largest decline from a prior peak in cumulative simulated returns.">بزرگ‌ترین کاهش نتیجهٔ تجمعی از یکی از قله‌های قبلی در همین شبیه‌سازی.</dd>
+    </div>
+    <div>
+      <dt data-fa="خط تیره (—)" data-en="Dash (—)">خط تیره (—)</dt>
+      <dd data-fa="برای این خانه هنوز عددی در دسترس نیست." data-en="This value is unavailable.">برای این خانه هنوز عددی در دسترس نیست.</dd>
+    </div>
+  </dl>
+</details>
+<div id="researchComparison" class="reportTable" tabindex="0" role="region" aria-label="Model comparison"></div>
+<div class="researchActions"><button id="promoteResearch" type="button" disabled data-fa="ثبت مدل اعتبارسنجی‌شده برای پایش" data-en="Register validated model for monitoring">ثبت مدل اعتبارسنجی‌شده برای پایش</button><button id="withdrawResearch" type="button" disabled data-fa="کنارگذاشتن مدل این بازار" data-en="Withdraw model for this market">کنارگذاشتن مدل این بازار</button></div>
+<p class="muted" data-fa="فقط مدلی که آزمون سرور آن را تأیید کرده قابل ثبت برای پایش است. ثبت مدل، تأیید ورود به معامله نیست؛ قواعد فعلی ورود و سطوح سیگنال را تغییر نمی‌دهد. این پژوهش روی قیمت است و عملکرد کل سایت، فیلتر خبر و بازبین بیرونی را بازسازی نمی‌کند." data-en="Only a model approved by server evaluation can be registered for monitoring. Registration does not authorize a trade or change current entry rules or signal levels. This price-based research does not replay full site performance, news filtering or the external reviewer.">فقط مدلی که آزمون سرور آن را تأیید کرده قابل ثبت برای پایش است. ثبت مدل، تأیید ورود به معامله نیست؛ قواعد فعلی ورود و سطوح سیگنال را تغییر نمی‌دهد. این پژوهش روی قیمت است و عملکرد کل سایت، فیلتر خبر و بازبین بیرونی را بازسازی نمی‌کند.</p></section>
+<section id="lowTfForward" class="panel" aria-labelledby="lowTfTitle">
+  <h2 id="lowTfTitle" data-fa="پایش خودکار فاصلهٔ TP (Forward)" data-en="Automatic target-distance tracking (Forward)">پایش خودکار فاصلهٔ TP (Forward)</h2>
+  <label><span data-fa="نماد بازار" data-en="Market symbol">نماد بازار</span>
+    <select id="lowTfMarket" dir="ltr"><option value="BINANCE:ETHUSDT">BINANCE:ETHUSDT</option></select>
+  </label>
+  <p class="muted" data-fa="نماد را انتخاب کنید تا ببینید در هر تایم‌فریم کدام فاصلهٔ هدف بهتر جواب داده است. هر شبیه‌سازی یک TP دارد. ورود و حد ضرر در هر دو حالت یکسان‌اند و حداکثر شش کندل پیگیری می‌شوند. گزارش تا ثبت دست‌کم ۵۰ نتیجه در بازه‌ای حداقل هشت‌روزه مقدماتی است." data-en="Select a symbol to see which target distance has performed better on each timeframe. Each simulation uses one target. Both variants use the same entry and stop and are tracked for up to six candles. Results are preliminary until 50 resolved outcomes span at least eight days.">نماد را انتخاب کنید تا ببینید در هر تایم‌فریم کدام فاصلهٔ هدف بهتر جواب داده است. هر شبیه‌سازی یک TP دارد. ورود و حد ضرر در هر دو حالت یکسان‌اند و حداکثر شش کندل پیگیری می‌شوند. گزارش تا ثبت دست‌کم ۵۰ نتیجه در بازه‌ای حداقل هشت‌روزه مقدماتی است.</p>
+  <details class="researchSourceDetails">
+    <summary data-fa="روش محاسبهٔ دو فاصله" data-en="How the two distances are set">روش محاسبهٔ دو فاصله</summary>
+    <p data-fa="فاصلهٔ هدف بر اساس میانگین دامنهٔ نوسان کندل‌ها (ATR) تعیین می‌شود و هزینهٔ فرضی سایت در نتیجه لحاظ می‌شود." data-en="Target distance is based on average true range (ATR), a measure of candle volatility. Results include the site's assumed cost.">فاصلهٔ هدف بر اساس میانگین دامنهٔ نوسان کندل‌ها (ATR) تعیین می‌شود و هزینهٔ فرضی سایت در نتیجه لحاظ می‌شود.</p>
+  </details>
+  <div id="singleTargetForward"></div>
+  <details>
+    <summary data-fa="مقایسهٔ ادامهٔ روند و Retest در ۵ و ۱۵ دقیقه" data-en="Continuation and retest comparison at 5 and 15 minutes">مقایسهٔ ادامهٔ روند و Retest در ۵ و ۱۵ دقیقه</summary>
+    <div id="lowTfCards" class="reportCards"></div>
+  </details>
+  <button id="refreshLowTfForward" type="button" data-fa="تازه‌سازی Forward" data-en="Refresh Forward study">تازه‌سازی Forward</button>
+  <p id="lowTfMessage" role="status"></p>
+</section>
+<section id="prospectiveEvaluation" class="panel" aria-labelledby="prospectiveTitle"><h2 id="prospectiveTitle" data-fa="پایش پس از شروع با قوانین ثابت" data-en="Fixed-rule tracking after start">پایش پس از شروع با قوانین ثابت</h2>
+<p class="muted" data-fa="برای سنجش تصمیم‌های بعدی یک نماد و تایم‌فریم، مدیر می‌تواند پایش را از همین‌جا شروع کند. فقط تصمیم‌های پس از شروع در گزارش شبیه‌سازی ثبت می‌شوند." data-en="An admin can start tracking future decisions for a symbol and timeframe here. Only decisions after the start are recorded in the simulation report.">برای سنجش تصمیم‌های بعدی یک نماد و تایم‌فریم، مدیر می‌تواند پایش را از همین‌جا شروع کند. فقط تصمیم‌های پس از شروع در گزارش شبیه‌سازی ثبت می‌شوند.</p>
+<form id="prospectiveForm"><div class="reportControls"><label><span data-fa="بازار و بازهٔ فعلی سایت" data-en="Current site market & timeframe">بازار و بازهٔ فعلی سایت</span><select id="prospectiveContext" aria-describedby="prospectiveContextNote"><option value="" data-fa="در حال دریافت وضعیت…" data-en="Loading current status…">در حال دریافت وضعیت…</option></select></label></div>
+<p id="prospectiveContextNote" class="muted"></p><div id="prospectiveCurrentConfig" class="reportCards"></div><div id="prospectiveCurrentDetails"></div><div class="researchActions"><button id="startProspective" class="primary" type="submit" disabled data-fa="شروع پایش این بازار" data-en="Start tracking this market">شروع پایش این بازار</button><button id="prepareProspective" type="button" disabled data-fa="آماده‌سازی تحلیل این بازار" data-en="Prepare this market’s analysis">آماده‌سازی تحلیل این بازار</button><button id="refreshProspective" type="button" data-fa="تازه‌سازی ارزیابی" data-en="Refresh evaluation">تازه‌سازی ارزیابی</button></div></form>
+<p class="muted" data-fa="در شروع، منبع، قوانین و هزینهٔ فرضی از تنظیمات سایت ثبت می‌شوند. اگر هنوز تحلیلی برای بازار ندارید، دکمهٔ آماده‌سازی درخواست تحلیل پس‌زمینه می‌فرستد." data-en="Starting records the site’s source, rules and declared paper-tracking assumption for costs. If there is no market analysis yet, Prepare requests it in the background.">در شروع، منبع، قوانین و هزینهٔ فرضی از تنظیمات سایت ثبت می‌شوند. اگر هنوز تحلیلی برای بازار ندارید، دکمهٔ آماده‌سازی درخواست تحلیل پس‌زمینه می‌فرستد.</p>
+<p id="prospectiveMessage" role="status" aria-live="polite"></p><div id="prospectiveCohorts"></div>
+<button id="olderProspective" type="button" hidden data-fa="نمایش ارزیابی‌های قدیمی‌تر" data-en="Load older evaluations">نمایش ارزیابی‌های قدیمی‌تر</button>
+<p class="muted" data-fa="گزارش فقط طرح‌های تأییدشدهٔ خود سایت را بعد از شروع می‌شمارد. تغییر منبع یا قوانین، ثبت نتایج این دوره را متوقف می‌کند." data-en="The report counts only the site’s confirmed plans after the start. Changes to the source or rules pause recording for that study.">گزارش فقط طرح‌های تأییدشدهٔ خود سایت را بعد از شروع می‌شمارد. تغییر منبع یا قوانین، ثبت نتایج این دوره را متوقف می‌کند.</p></section>
+</main></body></html>

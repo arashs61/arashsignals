@@ -1,0 +1,85 @@
+:root {
+  color-scheme: dark;
+  background: #0a101b;
+  color: #edf3ff;
+  font-family: Tahoma, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+main { max-width: 62rem; margin: auto; padding: 1.2rem; }
+header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+a { color: #9edbff; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); margin-block: 1.3rem .6rem; }
+h2 { font-size: 1.2rem; }
+p { color: #bdcbe2; line-height: 1.8; }
+section, .summary {
+  background: #121d2e;
+  border: 1px solid #344962;
+  border-radius: 14px;
+  padding: 1rem;
+  margin-block: 1rem;
+}
+.summary { min-height: 3rem; color: #c7e9ff; line-height: 1.8; }
+.opportunityCard {
+  display: grid;
+  gap: .75rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid #344962;
+  line-height: 1.65;
+}
+.opportunityCard:last-child { border-block-end: 0; }
+.opportunityInternal { display: grid; gap: .4rem; }
+.opportunityInternal > * { margin: 0; }
+.opportunitySignal { font-size: clamp(1.05rem, 2.6vw, 1.25rem); color: #edf3ff; }
+.opportunitySignal[data-state="confirmed"] { color: #aee5d5; }
+.opportunitySignal[data-state="wait"], .why, .opportunityIndicative { color: #ffd696; }
+.opportunitySymbol { font-size: .9rem; color: #c7d8ed; overflow-wrap: anywhere; }
+.opportunityLevels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .35rem;
+}
+.opportunityLevels div { padding: .35rem .55rem; background: #17263b; border-radius: 7px; }
+.opportunityLevels dt, .opportunityMeta { font-size: .85rem; color: #bdcbe2; }
+.opportunityLevels dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.marketConditions, .traderSpyReview {
+  border: 1px solid #344962;
+  border-radius: 8px;
+  background: #101a2a;
+}
+.marketConditions > summary, .traderSpyReview > summary { cursor: pointer; padding: .55rem .7rem; }
+.marketConditionsBody { display: grid; gap: .45rem; padding: 0 .7rem .65rem; }
+.marketConditionsBody > * { margin: 0; }
+.marketConditionsBody > button { justify-self: start; }
+.marketConditionStatus[data-state="stale"], .marketConditionStatus[data-state="error"] { color: #ffd696; }
+.marketConditionMetrics dd { overflow-wrap: anywhere; }
+.marketConditionMetrics[hidden] { display: none; }
+.traderSpyBody { display: grid; justify-items: start; gap: .4rem; padding: 0 .7rem .65rem; }
+.traderSpyBody p { margin: 0; }
+.traderSpyStatus { color: #ffd696; display: inline-block; margin-inline-start: .65rem; }
+.traderSpyGuide { margin: 0; padding-inline-start: 1.4rem; color: #e1eaf8; }
+.traderSpyGuide li + li { margin-block-start: .2rem; }
+.traderSpyActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.traderSpyFeedback { font-size: .9rem; }
+.traderSpyFeedback:empty { display: none; }
+.traderSpyBody textarea:not([hidden]) {
+  inline-size: 100%;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  background: #0a101b;
+  border: 1px solid #6f8cab;
+  border-radius: 6px;
+  padding: .5rem;
+}
+button, select {
+  background: #1b3050;
+  color: #f0f7ff;
+  border: 1px solid #6f8cab;
+  border-radius: 8px;
+  padding: .5rem;
+  font: inherit;
+}
+button { cursor: pointer; }
+label { display: block; margin-block-end: .5rem; }
+:focus-visible { outline: 2px solid #a6dcff; outline-offset: 3px; }
+

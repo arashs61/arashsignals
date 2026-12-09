@@ -1,0 +1,23 @@
+.chart{display:block;height:auto;padding-top:48px}
+.chartCanvas{position:relative;height:560px;min-height:420px;overflow:hidden;background:#090f18}
+.chart #tvChart{height:100%;width:100%}
+.chart .chartLegend{top:10px}
+.marketClockBar{padding:14px;border-bottom:1px solid #213049;background:linear-gradient(180deg,rgba(15,26,43,.98),rgba(8,16,28,.98))}
+.marketClockIntro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.marketClockIntro>div{display:grid;gap:4px}.marketClockIntro b{font-size:13px;line-height:1.7;color:#d9e4f2}
+.marketClockIntro button{width:auto;min-height:38px;padding:7px 12px;border:1px solid #315071;border-radius:9px;background:#101d2e;color:#8fc6ff;font-weight:700;cursor:pointer;white-space:nowrap}
+.marketClockIntro button:hover{border-color:#20d5ae;color:#20d5ae}
+.marketClockGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.marketClockItem{min-width:0;min-height:94px;padding:11px 13px;border:1px solid #263b58;border-radius:11px;background:rgba(8,17,30,.88);overflow:visible}
+.marketClockItem small{display:block;margin-bottom:6px;color:#8fa3bd;font-size:12px;line-height:1.55;white-space:normal}
+.marketClockItem b{display:block;color:#e8eff9;font-size:15px;line-height:1.65;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.marketClockItem>span{display:block;margin-top:5px;color:#71849d;font-size:10px;line-height:1.55;white-space:normal}
+.marketClockItem.good{border-color:#246454;background:rgba(11,45,39,.55)}.marketClockItem.good b{color:#29ddb7}
+.marketClockItem.warn{border-color:#765b27;background:rgba(54,40,14,.55)}.marketClockItem.warn b{color:#ffd06d}
+.marketClockItem.bad{border-color:#7c3440;background:rgba(57,22,29,.58)}.marketClockItem.bad b{color:#ff8491}
+.marketClockSessions,.marketStateItem{grid-column:span 1}
+.marketClockNote{margin:11px 2px 0;padding:9px 11px;border-right:3px solid #426994;border-radius:7px;background:#0c1726;color:#9eafc3;font-size:12px;line-height:1.8;white-space:normal}
+.marketClockPulse{display:inline-block!important;width:7px;height:7px;margin:0 0 0 6px;border-radius:50%;background:#20d5ae;box-shadow:0 0 0 4px rgba(32,213,174,.1)}
+.languageEn .marketClockPulse{margin:0 6px 0 0}
+@media(max-width:1050px){.marketClockGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.chartCanvas{height:520px}}
+@media(max-width:620px){.marketClockBar{padding:10px}.marketClockIntro{align-items:flex-start;flex-direction:column}.marketClockIntro button{width:100%}.marketClockGrid{grid-template-columns:1fr}.marketClockItem{min-height:0}.marketClockNote{font-size:11px}.chartCanvas{height:480px}.chart .chartLegend{top:8px}}
