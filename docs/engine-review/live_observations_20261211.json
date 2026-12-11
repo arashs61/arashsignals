@@ -1,0 +1,943 @@
+{
+  "checked_at_utc": "2026-12-10T21:30:53+00:00",
+  "checked_at_tehran": "2026-12-11T01:00:53+03:30",
+  "build_started_at_utc": "2026-12-06T10:48:23.614290+00:00",
+  "entrypoint": "low_tf_wsgi:application",
+  "symbol": "BINANCE:ETHUSDT",
+  "source": "read-only SQLite snapshot of active server data",
+  "config": {
+    "ARASH_SIGNAL_COVERAGE": "1",
+    "ARASH_SIGNAL_DEADLINE_SCHEDULER": "1",
+    "ARASH_AI_USER_DAILY_REQUESTS": "40",
+    "ARASH_AI_DAILY_REQUESTS": "100",
+    "ARASH_TRACKER_INTERVAL": "15",
+    "ARASH_ENTRY_RELAXATION": "0.5",
+    "ARASH_ML_GATE_MODE": "strict",
+    "external_ai_opt_in": true
+  },
+  "ai_quota_counts": [
+    {
+      "scope": "ai_agent_day",
+      "min": 13,
+      "max": 13,
+      "total": 13,
+      "n": 1
+    },
+    {
+      "scope": "ai_central_day",
+      "min": 16,
+      "max": 16,
+      "total": 16,
+      "n": 1
+    },
+    {
+      "scope": "ai_independent_day",
+      "min": 2,
+      "max": 2,
+      "total": 2,
+      "n": 1
+    },
+    {
+      "scope": "ai_user_day",
+      "min": 16,
+      "max": 16,
+      "total": 16,
+      "n": 1
+    }
+  ],
+  "provider_health_all_markets": [
+    {
+      "provider": "openai",
+      "ok": 0,
+      "error": "provider_connection_failed",
+      "source": "transport",
+      "n": 1,
+      "last": 1796564511.1565623
+    },
+    {
+      "provider": "openai",
+      "ok": 1,
+      "error": "",
+      "source": "transport",
+      "n": 91,
+      "last": 1796936237.4740565
+    }
+  ],
+  "signals_scope": "count of persisted unique signal rows anchored to created_at during this build",
+  "signals_all_markets": [
+    {
+      "signal_source": "server_shadow",
+      "n": 39
+    }
+  ],
+  "signal_shadow_outcomes_all_markets": {
+    "status": {
+      "TIME_EXIT": 6,
+      "OPEN": 7,
+      "TARGET_COMPLETE": 1,
+      "STOPPED": 16,
+      "PENDING_ENTRY": 7,
+      "INVALIDATED": 1,
+      "PARTIAL": 1
+    },
+    "provider": {
+      "BYBIT": 11,
+      "KUCOIN": 20,
+      "OKX": 6,
+      "BINANCE": 1,
+      "TWELVEDATA": 1
+    },
+    "close_reason": {
+      "maximum_holding_bars": 6,
+      "no_close_reason": 15,
+      "tp3_hit": 1,
+      "stop_hit": 16,
+      "next_open_outside_entry_zone": 1
+    },
+    "observed_entry": 31,
+    "stops_before_tp1": 12,
+    "stops_after_tp1": 4,
+    "missing_source": 0,
+    "ambiguous": 0
+  },
+  "signal_shadow_past_deadline_pending_all_markets": [],
+  "catalog_snapshot_coverage": [
+    {
+      "timeframe": "1",
+      "markets": 17,
+      "with_current_build_observation": 17,
+      "past_due_now": 13
+    },
+    {
+      "timeframe": "15",
+      "markets": 17,
+      "with_current_build_observation": 17,
+      "past_due_now": 17
+    },
+    {
+      "timeframe": "30",
+      "markets": 17,
+      "with_current_build_observation": 17,
+      "past_due_now": 16
+    },
+    {
+      "timeframe": "5",
+      "markets": 17,
+      "with_current_build_observation": 17,
+      "past_due_now": 15
+    }
+  ],
+  "frames": {
+    "1": {
+      "signal_rows": [],
+      "last_signal_before_or_since_start": [
+        {
+          "signal_source": "server_shadow",
+          "latest": "2026-10-21 15:14:06"
+        }
+      ],
+      "watchlist": {
+        "watches": 1,
+        "pinned": 1,
+        "eligible": 1
+      },
+      "latest_snapshot": {
+        "checked_at_tehran": "2026-12-11T00:58:58+03:30",
+        "due_at_tehran": "2026-12-11T00:59:02+03:30",
+        "lease_until_tehran": "2026-12-11T01:09:57+03:30",
+        "last_closed_candle_open_tehran": "2026-12-11T00:57:00+03:30",
+        "last_closed_candle_close_tehran": "2026-12-11T00:58:00+03:30",
+        "analysis_scope": "entry",
+        "state": "no_setup",
+        "reason": "early_level_not_reached",
+        "technical_ready": false,
+        "technical_reason": "early_level_not_reached",
+        "technical_score": 55,
+        "provider_key": "KUCOIN",
+        "exact": true,
+        "sources_consistent": true,
+        "entry_authority": false,
+        "confirmation_history_complete": true,
+        "entry_freshness": {
+          "expired": false,
+          "window_ends_at": 1796938140,
+          "blocker_before_expiry": null
+        },
+        "automatic_paper": {
+          "created": false,
+          "eligible": false,
+          "reason": "early_level_not_reached",
+          "signal_id": 0
+        },
+        "agent_analysis": {
+          "state": "blocked",
+          "reason": "analysis_required"
+        },
+        "agent_entry_review": {
+          "selection_reason": null,
+          "state": null,
+          "reason": null
+        },
+        "latest_model_quality": {
+          "samples": 5,
+          "wins": 3,
+          "minimum_samples": 50,
+          "supported": false,
+          "failure_reasons": [
+            "insufficient_independent_directional_samples",
+            "directional_lower_bound_below_target",
+            "nonpositive_net_expectancy"
+          ]
+        },
+        "entry_model": {
+          "basis": null,
+          "approved": null,
+          "reason": null
+        }
+      },
+      "retained_observations": 1925,
+      "distinct_closed_bars": 1925,
+      "technical_ready": 0,
+      "technical_ready_missing_field": 0,
+      "admitted": 0,
+      "entry_approved": 0,
+      "entry_approved_missing_field": 0,
+      "reasons": {
+        "early_level_not_reached": 884,
+        "local_trend_incomplete": 272,
+        "ranging_market": 62,
+        "higher_timeframes_not_aligned": 368,
+        "structure_not_confirmed": 288,
+        "hybrid_cross_not_recent": 9,
+        "structural_stop_too_wide": 41,
+        "abnormal_signal_candle": 1
+      },
+      "plan_exclusion": {
+        "no_exclusion": 1925
+      },
+      "venue_counts": {
+        "BINANCE": 11,
+        "BYBIT": 52,
+        "KUCOIN": 1862
+      },
+      "plan_gate": {
+        "True": [
+          {
+            "REJECT": 1925
+          },
+          {
+            "NOT_REACHED": 1925
+          },
+          {
+            "NOT_REACHED": 1925
+          },
+          {
+            "NOT_REACHED": 1925
+          },
+          {
+            "NOT_REACHED": 1925
+          }
+        ]
+      },
+      "closed_bar_observation_lag_s": {
+        "median": 47.413,
+        "p90": 57.648,
+        "max": 59.959,
+        "outside_one_bar_window": 0
+      },
+      "missed_receipt_health": [],
+      "agent_claims": [],
+      "forward_observations_nonadditive": [
+        {
+          "reason": "ai_decision_stale",
+          "accepted": 0,
+          "n": 1393,
+          "distinct_buckets": 1393,
+          "last": 1796937859.3724017
+        },
+        {
+          "reason": "early_level_not_reached",
+          "accepted": 0,
+          "n": 1225,
+          "distinct_buckets": 1005,
+          "last": 1796938138.5508525
+        },
+        {
+          "reason": "higher_timeframes_not_aligned",
+          "accepted": 0,
+          "n": 526,
+          "distinct_buckets": 425,
+          "last": 1796933323.0161054
+        },
+        {
+          "reason": "structure_not_confirmed",
+          "accepted": 0,
+          "n": 411,
+          "distinct_buckets": 361,
+          "last": 1796935425.8820941
+        },
+        {
+          "reason": "local_trend_incomplete",
+          "accepted": 0,
+          "n": 399,
+          "distinct_buckets": 331,
+          "last": 1796937896.5413494
+        },
+        {
+          "reason": "ranging_market",
+          "accepted": 0,
+          "n": 83,
+          "distinct_buckets": 76,
+          "last": 1796928110.2938106
+        },
+        {
+          "reason": "structural_stop_too_wide",
+          "accepted": 0,
+          "n": 50,
+          "distinct_buckets": 48,
+          "last": 1796842426.4426022
+        },
+        {
+          "reason": "prospective_context_changed",
+          "accepted": 0,
+          "n": 31,
+          "distinct_buckets": 31,
+          "last": 1796838969.8740332
+        },
+        {
+          "reason": "hybrid_cross_not_recent",
+          "accepted": 0,
+          "n": 9,
+          "distinct_buckets": 9,
+          "last": 1796912272.5243824
+        },
+        {
+          "reason": "abnormal_signal_candle",
+          "accepted": 0,
+          "n": 1,
+          "distinct_buckets": 1,
+          "last": 1796851008.7735114
+        },
+        {
+          "reason": "untrusted_market_data",
+          "accepted": 0,
+          "n": 1,
+          "distinct_buckets": 1,
+          "last": 1796737433.8611147
+        }
+      ]
+    },
+    "5": {
+      "signal_rows": [],
+      "last_signal_before_or_since_start": [
+        {
+          "signal_source": "server_shadow",
+          "latest": "2026-11-10 18:45:06"
+        }
+      ],
+      "watchlist": {
+        "watches": 1,
+        "pinned": 1,
+        "eligible": 1
+      },
+      "latest_snapshot": {
+        "checked_at_tehran": "2026-12-11T00:42:14+03:30",
+        "due_at_tehran": "2026-12-11T00:43:14+03:30",
+        "lease_until_tehran": null,
+        "last_closed_candle_open_tehran": "2026-12-11T00:35:00+03:30",
+        "last_closed_candle_close_tehran": "2026-12-11T00:40:00+03:30",
+        "analysis_scope": "entry",
+        "state": "no_setup",
+        "reason": "early_level_not_reached",
+        "technical_ready": false,
+        "technical_reason": "early_level_not_reached",
+        "technical_score": 45,
+        "provider_key": "KUCOIN",
+        "exact": true,
+        "sources_consistent": true,
+        "entry_authority": false,
+        "confirmation_history_complete": true,
+        "entry_freshness": {
+          "expired": false,
+          "window_ends_at": 1796937300,
+          "blocker_before_expiry": null
+        },
+        "automatic_paper": {
+          "created": false,
+          "eligible": false,
+          "reason": "early_level_not_reached",
+          "signal_id": 0
+        },
+        "agent_analysis": {
+          "state": "holding",
+          "reason": "schedule_routine_paced"
+        },
+        "agent_entry_review": {
+          "selection_reason": null,
+          "state": null,
+          "reason": null
+        },
+        "latest_model_quality": {
+          "samples": 13,
+          "wins": 4,
+          "minimum_samples": 50,
+          "supported": false,
+          "failure_reasons": [
+            "insufficient_independent_directional_samples",
+            "directional_lower_bound_below_target",
+            "nonpositive_net_expectancy"
+          ]
+        },
+        "entry_model": {
+          "basis": null,
+          "approved": null,
+          "reason": null
+        }
+      },
+      "retained_observations": 223,
+      "distinct_closed_bars": 223,
+      "technical_ready": 0,
+      "technical_ready_missing_field": 0,
+      "admitted": 0,
+      "entry_approved": 0,
+      "entry_approved_missing_field": 0,
+      "reasons": {
+        "early_level_not_reached": 102,
+        "structure_not_confirmed": 22,
+        "higher_timeframes_not_aligned": 55,
+        "structural_stop_too_wide": 5,
+        "local_trend_incomplete": 24,
+        "ranging_market": 14,
+        "abnormal_signal_candle": 1
+      },
+      "plan_exclusion": {
+        "no_exclusion": 223
+      },
+      "venue_counts": {
+        "OKX": 23,
+        "KUCOIN": 187,
+        "BYBIT": 13
+      },
+      "plan_gate": {
+        "True": [
+          {
+            "REJECT": 223
+          },
+          {
+            "NOT_REACHED": 223
+          },
+          {
+            "NOT_REACHED": 223
+          },
+          {
+            "NOT_REACHED": 223
+          },
+          {
+            "NOT_REACHED": 223
+          }
+        ]
+      },
+      "closed_bar_observation_lag_s": {
+        "median": 173.718,
+        "p90": 278.202,
+        "max": 299.879,
+        "outside_one_bar_window": 0
+      },
+      "missed_receipt_health": [
+        {
+          "reason": "decision_reference_archive_missing",
+          "n": 3,
+          "buckets": 3,
+          "first": 1796605709.2575743,
+          "last": 1796781286.4625509
+        }
+      ],
+      "agent_claims": [
+        {
+          "mode": "automatic",
+          "state": "completed",
+          "reason": "runtime_complete",
+          "n": 1,
+          "calls": 8,
+          "last": 1796778208.1371262
+        }
+      ],
+      "forward_observations_nonadditive": [
+        {
+          "reason": "early_level_not_reached",
+          "accepted": 0,
+          "n": 104,
+          "distinct_buckets": 104,
+          "last": 1796937134.0949469
+        },
+        {
+          "reason": "higher_timeframes_not_aligned",
+          "accepted": 0,
+          "n": 53,
+          "distinct_buckets": 53,
+          "last": 1796909163.9940448
+        },
+        {
+          "reason": "local_trend_incomplete",
+          "accepted": 0,
+          "n": 25,
+          "distinct_buckets": 25,
+          "last": 1796929202.0897212
+        },
+        {
+          "reason": "structure_not_confirmed",
+          "accepted": 0,
+          "n": 23,
+          "distinct_buckets": 23,
+          "last": 1796934646.6761885
+        },
+        {
+          "reason": "ai_decision_stale",
+          "accepted": 0,
+          "n": 19,
+          "distinct_buckets": 19,
+          "last": 1796916029.149132
+        },
+        {
+          "reason": "ranging_market",
+          "accepted": 0,
+          "n": 14,
+          "distinct_buckets": 14,
+          "last": 1796859956.8451982
+        },
+        {
+          "reason": "structural_stop_too_wide",
+          "accepted": 0,
+          "n": 6,
+          "distinct_buckets": 6,
+          "last": 1796787274.1057446
+        },
+        {
+          "reason": "prospective_context_changed",
+          "accepted": 0,
+          "n": 3,
+          "distinct_buckets": 3,
+          "last": 1796660207.9628072
+        },
+        {
+          "reason": "abnormal_signal_candle",
+          "accepted": 0,
+          "n": 1,
+          "distinct_buckets": 1,
+          "last": 1796773890.7961457
+        }
+      ]
+    },
+    "15": {
+      "signal_rows": [],
+      "last_signal_before_or_since_start": [
+        {
+          "signal_source": "server_shadow",
+          "latest": "2026-12-05 15:17:58"
+        }
+      ],
+      "watchlist": {
+        "watches": 1,
+        "pinned": 1,
+        "eligible": 1
+      },
+      "latest_snapshot": {
+        "checked_at_tehran": "2026-12-11T00:30:40+03:30",
+        "due_at_tehran": "2026-12-11T00:31:40+03:30",
+        "lease_until_tehran": null,
+        "last_closed_candle_open_tehran": "2026-12-11T00:15:00+03:30",
+        "last_closed_candle_close_tehran": "2026-12-11T00:30:00+03:30",
+        "analysis_scope": "entry",
+        "state": "no_setup",
+        "reason": "early_level_not_reached",
+        "technical_ready": false,
+        "technical_reason": "early_level_not_reached",
+        "technical_score": 75,
+        "provider_key": "KUCOIN",
+        "exact": true,
+        "sources_consistent": true,
+        "entry_authority": false,
+        "confirmation_history_complete": true,
+        "entry_freshness": {
+          "expired": false,
+          "window_ends_at": 1796937300,
+          "blocker_before_expiry": null
+        },
+        "automatic_paper": {
+          "created": false,
+          "eligible": false,
+          "reason": "early_level_not_reached",
+          "signal_id": 0
+        },
+        "agent_analysis": {
+          "state": "holding",
+          "reason": "schedule_routine_paced"
+        },
+        "agent_entry_review": {
+          "selection_reason": null,
+          "state": null,
+          "reason": null
+        },
+        "latest_model_quality": {
+          "samples": 0,
+          "wins": 0,
+          "minimum_samples": 50,
+          "supported": false,
+          "failure_reasons": [
+            "insufficient_independent_directional_samples",
+            "directional_lower_bound_below_target",
+            "nonpositive_net_expectancy"
+          ]
+        },
+        "entry_model": {
+          "basis": null,
+          "approved": null,
+          "reason": null
+        }
+      },
+      "retained_observations": 244,
+      "distinct_closed_bars": 244,
+      "technical_ready": 0,
+      "technical_ready_missing_field": 0,
+      "admitted": 0,
+      "entry_approved": 0,
+      "entry_approved_missing_field": 0,
+      "reasons": {
+        "structure_not_confirmed": 12,
+        "higher_timeframes_not_aligned": 51,
+        "early_level_not_reached": 116,
+        "local_trend_incomplete": 32,
+        "trend_overextended": 4,
+        "insufficient_room": 24,
+        "structural_stop_too_wide": 5
+      },
+      "plan_exclusion": {
+        "no_exclusion": 244
+      },
+      "venue_counts": {
+        "BINANCE": 2,
+        "KUCOIN": 240,
+        "BYBIT": 2
+      },
+      "plan_gate": {
+        "True": [
+          {
+            "REJECT": 244
+          },
+          {
+            "NOT_REACHED": 244
+          },
+          {
+            "NOT_REACHED": 244
+          },
+          {
+            "NOT_REACHED": 244
+          },
+          {
+            "NOT_REACHED": 244
+          }
+        ]
+      },
+      "closed_bar_observation_lag_s": {
+        "median": 454.821,
+        "p90": 794.399,
+        "max": 897.989,
+        "outside_one_bar_window": 0
+      },
+      "missed_receipt_health": [
+        {
+          "reason": "decision_reference_archive_missing",
+          "n": 1,
+          "buckets": 1,
+          "first": 1796716273.8491085,
+          "last": 1796716273.8491085
+        }
+      ],
+      "agent_claims": [
+        {
+          "mode": "automatic",
+          "state": "error",
+          "reason": "runtime_error",
+          "n": 1,
+          "calls": 1,
+          "last": 1796747243.6257575
+        }
+      ],
+      "forward_observations_nonadditive": [
+        {
+          "reason": "early_level_not_reached",
+          "accepted": 0,
+          "n": 116,
+          "distinct_buckets": 116,
+          "last": 1796936440.4261515
+        },
+        {
+          "reason": "higher_timeframes_not_aligned",
+          "accepted": 0,
+          "n": 49,
+          "distinct_buckets": 49,
+          "last": 1796908710.5234935
+        },
+        {
+          "reason": "local_trend_incomplete",
+          "accepted": 0,
+          "n": 32,
+          "distinct_buckets": 32,
+          "last": 1796912382.8296237
+        },
+        {
+          "reason": "insufficient_room",
+          "accepted": 0,
+          "n": 24,
+          "distinct_buckets": 24,
+          "last": 1796918595.3965714
+        },
+        {
+          "reason": "structure_not_confirmed",
+          "accepted": 0,
+          "n": 12,
+          "distinct_buckets": 12,
+          "last": 1796885366.835146
+        },
+        {
+          "reason": "structural_stop_too_wide",
+          "accepted": 0,
+          "n": 5,
+          "distinct_buckets": 5,
+          "last": 1796917035.2100852
+        },
+        {
+          "reason": "trend_overextended",
+          "accepted": 0,
+          "n": 4,
+          "distinct_buckets": 4,
+          "last": 1796788538.5820808
+        },
+        {
+          "reason": "prospective_context_changed",
+          "accepted": 0,
+          "n": 3,
+          "distinct_buckets": 3,
+          "last": 1796755634.595026
+        },
+        {
+          "reason": "ai_decision_stale",
+          "accepted": 0,
+          "n": 2,
+          "distinct_buckets": 2,
+          "last": 1796895006.9111397
+        }
+      ]
+    },
+    "30": {
+      "signal_rows": [],
+      "last_signal_before_or_since_start": [
+        {
+          "signal_source": "server_native",
+          "latest": "2026-09-05 17:07:47"
+        },
+        {
+          "signal_source": "server_shadow",
+          "latest": "2026-12-05 09:31:02"
+        },
+        {
+          "signal_source": "user_manual",
+          "latest": "2026-10-07 17:57:05"
+        }
+      ],
+      "watchlist": {
+        "watches": 1,
+        "pinned": 1,
+        "eligible": 1
+      },
+      "latest_snapshot": {
+        "checked_at_tehran": "2026-12-11T00:49:03+03:30",
+        "due_at_tehran": "2026-12-11T00:50:03+03:30",
+        "lease_until_tehran": null,
+        "last_closed_candle_open_tehran": "2026-12-11T00:00:00+03:30",
+        "last_closed_candle_close_tehran": "2026-12-11T00:30:00+03:30",
+        "analysis_scope": "entry",
+        "state": "no_setup",
+        "reason": "ranging_market",
+        "technical_ready": false,
+        "technical_reason": "ranging_market",
+        "technical_score": 85,
+        "provider_key": "KUCOIN",
+        "exact": true,
+        "sources_consistent": true,
+        "entry_authority": false,
+        "confirmation_history_complete": true,
+        "entry_freshness": {
+          "expired": false,
+          "window_ends_at": 1796938200,
+          "blocker_before_expiry": null
+        },
+        "automatic_paper": {
+          "created": false,
+          "eligible": false,
+          "reason": "ranging_market",
+          "signal_id": 0
+        },
+        "agent_analysis": {
+          "state": "holding",
+          "reason": "schedule_routine_paced"
+        },
+        "agent_entry_review": {
+          "selection_reason": null,
+          "state": null,
+          "reason": null
+        },
+        "latest_model_quality": {
+          "samples": 7,
+          "wins": 1,
+          "minimum_samples": 50,
+          "supported": false,
+          "failure_reasons": [
+            "insufficient_independent_directional_samples",
+            "directional_lower_bound_below_target",
+            "nonpositive_net_expectancy"
+          ]
+        },
+        "entry_model": {
+          "basis": null,
+          "approved": null,
+          "reason": null
+        }
+      },
+      "retained_observations": 183,
+      "distinct_closed_bars": 182,
+      "technical_ready": 0,
+      "technical_ready_missing_field": 0,
+      "admitted": 0,
+      "entry_approved": 0,
+      "entry_approved_missing_field": 0,
+      "reasons": {
+        "higher_timeframes_not_aligned": 51,
+        "structure_not_confirmed": 13,
+        "early_level_not_reached": 72,
+        "local_trend_incomplete": 27,
+        "insufficient_room": 10,
+        "ranging_market": 5,
+        "structural_stop_too_wide": 5
+      },
+      "plan_exclusion": {
+        "no_exclusion": 183
+      },
+      "venue_counts": {
+        "BINANCE": 6,
+        "KUCOIN": 175,
+        "BYBIT": 2
+      },
+      "plan_gate": {
+        "True": [
+          {
+            "REJECT": 183
+          },
+          {
+            "NOT_REACHED": 183
+          },
+          {
+            "NOT_REACHED": 183
+          },
+          {
+            "NOT_REACHED": 183
+          },
+          {
+            "NOT_REACHED": 183
+          }
+        ]
+      },
+      "closed_bar_observation_lag_s": {
+        "median": 677.914,
+        "p90": 1472.492,
+        "max": 1786.806,
+        "outside_one_bar_window": 0
+      },
+      "missed_receipt_health": [
+        {
+          "reason": "decision_reference_archive_missing",
+          "n": 1,
+          "buckets": 1,
+          "first": 1796585636.8282368,
+          "last": 1796585636.8282368
+        }
+      ],
+      "agent_claims": [
+        {
+          "mode": "automatic",
+          "state": "error",
+          "reason": "runtime_error",
+          "n": 1,
+          "calls": 2,
+          "last": 1796803544.1595366
+        }
+      ],
+      "forward_observations_nonadditive": [
+        {
+          "reason": "early_level_not_reached",
+          "accepted": 0,
+          "n": 70,
+          "distinct_buckets": 70,
+          "last": 1796935478.9636052
+        },
+        {
+          "reason": "higher_timeframes_not_aligned",
+          "accepted": 0,
+          "n": 49,
+          "distinct_buckets": 47,
+          "last": 1796909932.3820832
+        },
+        {
+          "reason": "local_trend_incomplete",
+          "accepted": 0,
+          "n": 27,
+          "distinct_buckets": 27,
+          "last": 1796911610.8626225
+        },
+        {
+          "reason": "structure_not_confirmed",
+          "accepted": 0,
+          "n": 14,
+          "distinct_buckets": 14,
+          "last": 1796888335.2488532
+        },
+        {
+          "reason": "insufficient_room",
+          "accepted": 0,
+          "n": 10,
+          "distinct_buckets": 10,
+          "last": 1796919562.1367314
+        },
+        {
+          "reason": "ranging_market",
+          "accepted": 0,
+          "n": 5,
+          "distinct_buckets": 4,
+          "last": 1796937543.4741452
+        },
+        {
+          "reason": "structural_stop_too_wide",
+          "accepted": 0,
+          "n": 5,
+          "distinct_buckets": 5,
+          "last": 1796787381.2655535
+        },
+        {
+          "reason": "ai_decision_stale",
+          "accepted": 0,
+          "n": 3,
+          "distinct_buckets": 3,
+          "last": 1796751031.3514993
+        },
+        {
+          "reason": "prospective_context_changed",
+          "accepted": 0,
+          "n": 3,
+          "distinct_buckets": 3,
+          "last": 1796727248.7672076
+        }
+      ]
+    }
+  },
+  "ai_decision_audit_present": false
+}

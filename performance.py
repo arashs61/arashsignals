@@ -98,6 +98,7 @@ def automatic_performance(rows):
         g = groups.setdefault(key, dict(symbol=key[0], timeframe=key[1], signal_source=key[2],
             policy_id=key[3], provider=key[4], total_signals=0, activated=0, open_now=0, pending_now=0, closed=0,
             expired=0, invalidated=0, evaluated_closed=0, excluded_closed=0, unpriced_closed=0,
+            entry_unverified=0, stop_before_tp1=0, stop_after_tp1=0, time_exits=0, ambiguous_closed=0,
             wins=0, losses=0, breakeven=0, tp1_hits=0, tp2_hits=0, tp3_hits=0,
             gross_r=0., net_r=0., net_r_count=0, positive_r=0., negative_r=0.,
             equity_r=0., peak_r=0., max_drawdown_r=0., consecutive_losses=0,
@@ -110,16 +111,22 @@ def automatic_performance(rows):
         g["pending_now"] += state == "PENDING_ENTRY"
         g["expired"] += state == "EXPIRED"
         g["invalidated"] += state == "INVALIDATED"
-        for n in (1, 2, 3): g[f"tp{n}_hits"] += int(row.get("target_stage") or 0) >= n
+        g["entry_unverified"] += state == "ENTRY_UNVERIFIED"
+        stage = int(row.get("target_stage") or 0)
+        for n in (1, 2, 3): g[f"tp{n}_hits"] += stage >= n
         if state not in CLOSED: continue
         g["closed"] += 1
-        g["gross_r"] += _number(row.get("gross_r")) or 0
+        g["ambiguous_closed"] += bool(row.get("ambiguous"))
         qualification = qualify_closed_outcome(row)
         if not qualification["eligible"]:
             reason = qualification["exclusion_reason"]
             g["exclusion_reason_counts"][reason] = g["exclusion_reason_counts"].get(reason, 0) + 1
             g["excluded_closed" if reason in {"nonexact_source", "ambiguous_exit", "invalid_fill_geometry", "legacy_tracking_timing_unverified"} else "unpriced_closed"] += 1
             continue
+        g["gross_r"] += _number(row.get("gross_r")) or 0
+        g["stop_before_tp1"] += state == "STOPPED" and stage == 0
+        g["stop_after_tp1"] += state == "STOPPED" and stage > 0
+        g["time_exits"] += state == "TIME_EXIT"
         value, pnl = qualification["net_r"], qualification["net_pnl"]
         outcome = pnl if pnl is not None else value
         g["evaluated_closed"] += 1
@@ -139,6 +146,7 @@ def automatic_performance(rows):
             g["max_drawdown_r"] = max(g["max_drawdown_r"], g["peak_r"]-g["equity_r"])
     for g in groups.values():
         n, nr = g["evaluated_closed"], g["net_r_count"]
+        g["win_rate_denominator"] = n
         g["qualification_coverage"] = round(100*n/g["closed"], 1) if g["closed"] else None
         g["net_r_coverage"] = round(100*nr/g["closed"], 1) if g["closed"] else None
         g["win_rate"] = round(100*g["wins"]/n, 1) if n else None

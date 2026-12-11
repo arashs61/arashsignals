@@ -53,7 +53,8 @@ from ai_decision import select as select_ai_plan
 from price_forecast import forecast as forecast_prices
 from evidence_lab import EvidenceLab,ExecutionSettings,cost_policy,BROKER_PREFERENCE,REVISION as EVIDENCE_REVISION
 from direction_history import model_history as direction_model_history
-from performance import automatic_performance, net_result, qualify_closed_outcome
+from performance import automatic_performance, qualify_closed_outcome
+from prepared_direction import PreparedDirection
 from trade_model_service import TradeModelService
 from archive_feed_ingest import ingest_closed_feed
 from prospective_evaluation import ProspectiveEvaluation
@@ -78,7 +79,10 @@ from request_limits import RequestLimits, init_tables as init_limit_tables
 from paper_tracking import (init_tables as init_paper_tracking, register as register_paper_tracking,
                             tracking_inputs, PROTOCOL as PAPER_TRACKING_PROTOCOL)
 from background_tasks import AnalysisScheduler, BacktestJobs, active_watch_pairs, init_tables as init_background_tables
-from tracking_recovery import evaluate_observed_tracking
+from tracking_recovery import (
+    ENTRY_QUALITY_REVISION, UNVERIFIED_ENTRY, bind_tracking_source, evaluate_observed_tracking,
+    observed_entry_window, recorded_tracking_source, tracking_source_matches,
+)
 from trade_tracker import (ACTIVE_STATES, default_max_hold_bars, evaluate_tracking,
                            hypothetical_pnl, parse_utc_timestamp)
 from low_tf_runtime import _catalog_at
@@ -125,6 +129,7 @@ QUOTE_LOCKS = [threading.Lock() for _ in range(32)]
 PASSWORD_ATTEMPTS = {}
 LIVE_PRICE_CACHE = {}
 SERVER_SIGNAL_CACHE = {}
+DIRECTION_PREPARATION = PreparedDirection(analyze_market_ai)
 FEEDBACK_LEARNER = None
 FEEDBACK_LEARNER_LOCK = threading.Lock()
 TRACKER_STOP = threading.Event()
@@ -790,7 +795,7 @@ def prospective_recipe_id():
                  'trade_outcome_model.py','trade_entry_model.py','entry_validation.py','target_path_model.py','economic_evaluation.py','provider_health.py','derivative_context.py','derivative_runtime.py',
                  'news_context.py','event_calendar.py','gate_impact.py','context_ablation.py','outcome_challenger.py','direction_experiment.py','intelligence_research.py',
                  'agent_pairing.py','holding_policy.py','holding_policy_service.py','lifecycle_backtest.py','trade_model_service.py',
-                 'entry_path_model.py','entry_research_data.py','entry_model_comparison.py','entry_execution_quality.py','entry_model_forward.py','agent_report_projection.py',
+                 'entry_path_model.py','entry_research_data.py','entry_model_comparison.py','entry_execution_quality.py','entry_model_forward.py','agent_report_projection.py','prepared_direction.py',
                  'independent_review.py','independent_review_api.py','independent_ai_forward.py','independent_conflict.py')
         payload = {name: hashlib.sha256((BASE / name).read_bytes()).hexdigest() for name in names}
         _PROSPECTIVE_RECIPE_ID = hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
@@ -1008,6 +1013,7 @@ def init_db():
         for column, definition in {
             'policy_id': "TEXT NOT NULL DEFAULT ''", 'policy_json': "TEXT NOT NULL DEFAULT '{}'",
             'data_provider': "TEXT NOT NULL DEFAULT ''", 'round_trip_cost_bps': 'REAL',
+            'source_id': "TEXT NOT NULL DEFAULT ''",
         }.items():
             if column not in signal_columns:
                 con.execute(f"ALTER TABLE signals ADD COLUMN {column} {definition}")
@@ -1627,9 +1633,9 @@ def active_market_signal(con, symbol, timeframe, *, shadow=False):
         (symbol.upper(), timeframe.upper(), *sources,SIGNAL_MODEL_VERSION,LEGACY_MODEL_VERSION)).fetchone()
     if not row:return None
     signal=dict(row);tracking=signal.pop('lifecycle_tracking')
-    if signal['status']=='active' and tracking in {None,'PENDING_ENTRY'}:
-        if tracking or parse_utc_timestamp(signal['expires_at'])>time.time():
-            return signal
+    if (signal['status'] == 'active' and tracking in {None, 'PENDING_ENTRY'}
+            and parse_utc_timestamp(signal['expires_at']) > time.time()):
+        return signal
     return None
 
 
@@ -1737,10 +1743,16 @@ def feedback_publication_available(candidate):
     return True
 
 
-def store_server_signal(candidate, signal_source="server_native", *, feedback_snapshot=None):
+def store_server_signal(candidate, signal_source="server_native", *, feedback_snapshot=None, publication=None,
+                        expired=None):
     """Persist a trusted signal or a non-actionable automatic paper observation."""
     if signal_source not in {"server_native", "server_shadow"}:
         raise ValueError("invalid_server_signal_source")
+
+    def receipt(row, disposition):
+        if publication is not None:
+            publication.update(disposition=disposition, signal_id=row["id"])
+        return dict(row)
     if signal_source == 'server_shadow':
         # A fixed, non-overlapping observation is a different sample cohort
         # from the old rolling previews. Never pool their performance silently.
@@ -1750,6 +1762,8 @@ def store_server_signal(candidate, signal_source="server_native", *, feedback_sn
         candidate = {**candidate, 'policy_snapshot': policy}
     signal_time = int(candidate["signal_time"])
     timeframe = candidate["timeframe"]
+    tracking_source = bind_tracking_source(candidate, candidate.get('successor_source'))
+    tracking_receipt = {'tracking_source': tracking_source, 'tracking_entry_policy': ENTRY_QUALITY_REVISION} if tracking_source else {}
     expires_timestamp = signal_time + MARKET_TIMEFRAME_SECONDS[timeframe] * 3
     fingerprint_data = {
         "source": signal_source, "symbol": candidate["symbol"], "timeframe": timeframe,
@@ -1782,11 +1796,13 @@ def store_server_signal(candidate, signal_source="server_native", *, feedback_sn
         "policy_json": json.dumps(candidate.get("policy_snapshot") or live_policy(), sort_keys=True),
         "round_trip_cost_bps": (candidate.get("policy_snapshot") or live_policy())["round_trip_cost_bps"],
         "data_provider": candidate.get("data_provider", ""),
+        "source_id": tracking_source['source_id'] if tracking_source else "",
     }
     columns = ("symbol", "source_symbol", "timeframe", "side", "entry", "stop", "tp1", "tp2", "tp3",
                "score", "regime", "rationale", "entry_mode", "model_version", "signal_source", "status", "signal_time",
                "expires_at", "fingerprint", "max_hold_bars", "anchored_at", "ai_signal",
-               "ai_confidence", "ai_regime", "ai_validation", "ai_payload", "policy_id", "policy_json", "round_trip_cost_bps", "data_provider")
+               "ai_confidence", "ai_regime", "ai_validation", "ai_payload", "policy_id", "policy_json",
+               "round_trip_cost_bps", "data_provider", "source_id")
     with db() as con:
         # Serialise check-and-insert across dashboard requests. Confirmed plans
         # must not be replaced by an opposite candidate or an OHLC correction.
@@ -1794,7 +1810,7 @@ def store_server_signal(candidate, signal_source="server_native", *, feedback_sn
         if signal_source == 'server_shadow':
             held = active_market_signal(con, signal['source_symbol'], timeframe, shadow=True)
             if held:
-                return held
+                return receipt(held, "reused_open_or_pending")
             # A correction to the same candle cannot create another observation.
             previous = con.execute("""SELECT * FROM signals WHERE source_symbol=? AND timeframe=?
                 AND signal_source='server_shadow' AND signal_time>=?
@@ -1802,12 +1818,12 @@ def store_server_signal(candidate, signal_source="server_native", *, feedback_sn
                 ORDER BY signal_time DESC,id DESC LIMIT 1""", (signal['source_symbol'],timeframe,
                     signal_time,SIGNAL_MODEL_VERSION,LEGACY_MODEL_VERSION)).fetchone()
             if previous:
-                return dict(previous)
+                return receipt(previous, "reused_candle")
         if signal_source == 'server_native':
             held = active_market_signal(con, signal['source_symbol'], timeframe)
             if held:
                 ensure_signal_tracking(con, held['id'], timeframe, held['max_hold_bars'])
-                return dict(held)
+                return receipt(held, "reused_open_or_pending")
             issued_bar = con.execute("""SELECT * FROM signals WHERE source_symbol=?
                 AND timeframe=? AND signal_source IN ('server_native','tradingview_webhook')
                 AND signal_time>=?
@@ -1815,7 +1831,7 @@ def store_server_signal(candidate, signal_source="server_native", *, feedback_sn
                 ORDER BY signal_time DESC,id DESC LIMIT 1""", (signal['source_symbol'],timeframe,
                                         signal_time,SIGNAL_MODEL_VERSION,LEGACY_MODEL_VERSION)).fetchone()
             if issued_bar:
-                return dict(issued_bar)
+                return receipt(issued_bar, "reused_candle")
             daily_limit = int((candidate.get('policy_snapshot') or live_policy())['max_trades_per_day'])
             if daily_limit:
                 day_start = signal_time // 86400 * 86400
@@ -1829,11 +1845,11 @@ def store_server_signal(candidate, signal_source="server_native", *, feedback_sn
             raise SuccessorSetupBlocked(successor_gate)
         # This receipt belongs only to a new insertion; held rows remain intact.
         signal['ai_payload'] = json.dumps({**(candidate.get('ai_payload') or {}),
-            'successor_setup':successor_gate},ensure_ascii=False)
+            **tracking_receipt, 'successor_setup':successor_gate},ensure_ascii=False)
         existing = con.execute("SELECT * FROM signals WHERE fingerprint=?", (signal["fingerprint"],)).fetchone()
         if existing:
             ensure_signal_tracking(con, existing["id"], existing["timeframe"], existing["max_hold_bars"])
-            return dict(existing)
+            return receipt(existing, "reused_fingerprint")
         # Legacy rows without tracking can still be reused within their window.
         existing_same_side = con.execute(
             """SELECT * FROM signals
@@ -1846,7 +1862,9 @@ def store_server_signal(candidate, signal_source="server_native", *, feedback_sn
         if existing_same_side:
             ensure_signal_tracking(con, existing_same_side["id"], existing_same_side["timeframe"],
                                    existing_same_side["max_hold_bars"])
-            return dict(existing_same_side)
+            return receipt(existing_same_side, "reused_open_or_pending")
+        if expired and expired():
+            return None
         con.execute("""UPDATE signals SET status='superseded'
                        WHERE source_symbol=? AND timeframe=? AND signal_source=? AND status='active'""",
                     (signal["source_symbol"], signal["timeframe"], signal_source))
@@ -1870,7 +1888,7 @@ def store_server_signal(candidate, signal_source="server_native", *, feedback_sn
                 con.execute('ROLLBACK TO publication_feedback')
                 print(f'publication feedback unavailable: {type(exc).__name__}',file=sys.stderr)
             finally:con.execute('RELEASE publication_feedback')
-    return dict(row)
+    return receipt(row, "inserted")
 
 
 TRACKING_UPDATE_FIELDS = (
@@ -1936,10 +1954,31 @@ def track_active_signals_once(now_timestamp=None):
                       or int(row.get("first_eligible_open") or 0)
                       or int(row.get("signal_time") or 0))
             required = max(30, min(5000, math.ceil(max(0, now_value-anchor) / seconds) + 2))
-            with DATA_ROUTER.pin(row.get("data_provider") or None):
-                candles, provider, exact = market_candles(row["source_symbol"] or row["symbol"], row["timeframe"], minimum_closed=required)
-            if row.get("data_provider") and provider_key(provider) != row["data_provider"]:
-                exact = False
+            symbol = row["source_symbol"] or row["symbol"]
+            frame = row["timeframe"]
+            source = recorded_tracking_source(row)
+            if not source:
+                error = "tracking_source_unverified"
+            else:
+                market_context = {key: source[key] for key in ('symbol', 'timeframe', 'provider', 'source_id')}
+                current_source = history_source_id(symbol, frame, source['provider'], get_market_data_config())
+                if current_source == source['source_id']:
+                    try:
+                        with DATA_ROUTER.pin(source['provider']):
+                            candles, provider, feed_exact = market_candles(symbol, frame, minimum_closed=required)
+                            exact = bool(feed_exact and tracking_source_matches(source, DATA_ROUTER.snapshot(symbol, frame)))
+                        if not exact:
+                            error = "tracking_source_mismatch"
+                    except (FeedError, OSError) as exc:
+                        error = feed_error_code(exc)
+                else:
+                    error = "tracking_source_revision_changed"
+                if not exact and anchor and anchor < now_value:
+                    archived = TRADE_MODELS.archive.read(market_context, start=anchor, end=now_value)
+                    if archived:
+                        # The archive key belongs to the original venue and
+                        # revision. Gaps are still rejected by the tracker.
+                        candles, provider, exact, error = archived, NAMES[source['provider']], True, ""
         except Exception as exc:
             error = type(exc).__name__
         tracking.update({"provider": provider, "exact_source": 1 if exact else 0,
@@ -1948,12 +1987,13 @@ def track_active_signals_once(now_timestamp=None):
             execution_signal, completed_bars = tracking_inputs(row, candles if exact else [], now_value, MARKET_TIMEFRAME_SECONDS)
             state, events = evaluate_observed_tracking(
                 execution_signal, tracking, completed_bars, now_value, MARKET_TIMEFRAME_SECONDS)
+            state = observed_entry_window(execution_signal, tracking, state, now_value)
         except (ValueError, TypeError, KeyError) as exc:
             tracking["last_error"] = str(exc)[:120]
             state, events = tracking, []
         with db() as con:
             persist_signal_tracking(con, row["id"], state, events)
-            if state["status"] in {"EXPIRED", "INVALIDATED"}:
+            if state["status"] in {"EXPIRED", "INVALIDATED", UNVERIFIED_ENTRY}:
                 con.execute("UPDATE signals SET status='expired' WHERE id=? AND status='active'", (row["id"],))
             elif state["status"] in {"TARGET_COMPLETE", "STOPPED", "TIME_EXIT"}:
                 con.execute("UPDATE signals SET status='closed' WHERE id=?", (row["id"],))
@@ -2268,7 +2308,8 @@ def request_entry_selection(config, messages):
         dispatched=True
     try:
         review=request_review(provider,endpoint,config['api_key'],config.get('model') or {'openai':'gpt-4o-mini','deepseek':'deepseek-chat','openrouter':'openrouter/free'}.get(provider,''),messages,
-                              selection=True,requester=provider_urlopen,before_dispatch=charge_selection)
+                              selection=True,requester=provider_urlopen,before_dispatch=charge_selection,
+                              timeout=config.get('_entry_review_timeout'))
         record_ai_connection(config,True)
         return review
     except AIError as exc:
@@ -2424,6 +2465,15 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
     approval and cannot mutate the native review/scenario input bindings.
     """
     analysis_started = time.monotonic()
+    stage_started = analysis_started
+    timings = {}
+
+    def complete_stage(name):
+        nonlocal stage_started
+        point = time.monotonic()
+        timings[name] = round((point - stage_started) * 1000)
+        stage_started = point
+
     analysis_time = float(now_timestamp if now_timestamp is not None else time.time())
     now_value = int(analysis_time)
     cache_key = (chart_symbol.upper(), timeframe.upper())
@@ -2438,10 +2488,13 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
                 chart_symbol, timeframe, now_value, minimum_closed, feed_diagnostics=feed_diagnostics)
         (confirmed, provider, exact), (mid, mid_provider, mid_exact), (high, high_provider, high_exact) = datasets
     except Exception as exc:
-        status = {"state": "market_data_unavailable", "reason": feed_error_code(exc), "evaluated_at": now_value}
+        complete_stage("feed")
+        status = {"state": "market_data_unavailable", "reason": feed_error_code(exc), "evaluated_at": now_value,
+                  "stage_latency_ms": timings}
         if isinstance(exc, FeedError):
             status['feed_attempts'] = exc.attempts
         return None, status
+    complete_stage("feed")
     selected_provider = provider_key(provider)
     selected_source_id = history_source_id(chart_symbol.upper(), timeframe, selected_provider, get_market_data_config())
     selected_source = {'symbol': chart_symbol.upper(), 'timeframe': timeframe,
@@ -2502,7 +2555,10 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
         allow_nan=False).encode()).hexdigest()
     cached = SERVER_SIGNAL_CACHE.get(cache_key)
     cached_is_stable = cached and cached.get("status", {}).get("state") in {"ready", "no_setup"} and cached.get("status",{}).get("reason")!="higher_timeframes_incomplete" and not str(cached.get("status",{}).get("reason","")).startswith(("ai_decision_","agent_review_"))
-    cached_is_recent = (cached and cached['status'].get('reason') != 'agent_review_pending'
+    retryable = {"direction_model_pending", "direction_queue_busy", "ai_decision_service_error", "ai_decision_busy"}
+    if cached and cached['status'].get('reason') in retryable:
+        cached_is_stable = False
+    cached_is_recent = (cached and cached['status'].get('reason') not in retryable | {'agent_review_pending'}
                         and now_value - int(cached.get("checked_at", 0)) < 15)
     if (cached and cached.get("last_closed_time") == last_closed_time
             and cached.get("candle_signature") == candle_signature
@@ -2524,8 +2580,14 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
                 # only current publication eligibility expires.
                 status['automatic_paper'] = {**status['automatic_paper'],
                     'eligible':False, 'reason':'ai_decision_stale'}
+            status.update(stage_latency_ms=timings, cached_analysis=True, publication={},
+                          ai_review={'state': 'not_reached', 'attempted': False})
             return None, status
         status = {**cached['status'], **feed_diagnostics, 'execution_costs':execution_costs,'news':news_evidence}
+        status.update(stage_latency_ms=timings, cached_analysis=True,
+                      publication={kind: {**value, 'disposition': 'reused_cached'} for kind, value in
+                                   (status.get('publication') or {}).items() if value.get('signal_id')},
+                      ai_review={**(status.get('ai_review') or {}), 'attempted': False})
         return cached.get("signal"), status
     result = analyze_server_signal(
         confirmed, mid, high, timeframe, chart_symbol, data_exact=all_exact,
@@ -2557,7 +2619,13 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
         research_context = {**selected_source, 'policy_id': research_policy_id(timeframe, float(cost_bps))}
         research_evidence = TRADE_MODELS.score(result['candidate'], confirmed, research_context, now=now_value)
         research_evidence.update(scope='technical_candidate_before_external_ai', context=research_context)
-    ml_result = analyze_market_ai(model_candles, timeframe, chart_symbol, round_trip_cost_bps=cost_bps)
+    complete_stage("technical_and_context")
+    window_seconds = MARKET_TIMEFRAME_SECONDS[timeframe]
+    deadline = signal_time + window_seconds
+    model_key = (chart_symbol, timeframe, selected_source_id, candle_signature, cost_bps)
+    ml_result = DIRECTION_PREPARATION.request(model_key, model_candles, timeframe, chart_symbol, cost_bps,
+        deadline, enqueue=persist and technical_ready and all_exact and history_complete)
+    complete_stage("direction_inference")
     ml_result = {**ml_result,'history':model_history_meta}
     price_prediction = forecast_prices(confirmed, chart_symbol, timeframe, cost_bps) if all_exact else {"available":False,"reason":"untrusted_data"}
     policy = early_entry_trial.cohort_policy(analysis_policy) if trial_applied else analysis_policy
@@ -2567,6 +2635,10 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
     meta_review = global_forward_meta_review(candidate) if candidate else None
     result, _ = finish_decision(result, ml_result, [], policy, meta_review=meta_review,
                                trade_evidence=research_evidence,trade_context=research_context)
+    if result.get("reason") == "ai_model_unavailable" and ml_result.get("reason") in retryable:
+        result['reason'] = ml_result['reason']
+        if result.get('candidate'):
+            result['candidate']['setup_reason'] = result['reason']
     result = fuse_news(result, news_evidence)
     if result.get("candidate"):
         result["candidate"].setdefault("ai_payload",{})["price_forecast"]=price_prediction
@@ -2574,6 +2646,7 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
         if trial_applied:
             result["candidate"]["ai_payload"]["entry_filter_trial"]=trial_receipt
     refuse_expired_entry(result)
+    complete_stage("risk_and_news")
     agent_base_state='ready' if result.get('ready') else 'no_setup'
     agent_base_reason=result.get('reason','')
     agent_original_plan={key:(result.get('candidate') or {}).get(key) for key in ('side','entry','stop','tp1','tp2','tp3','score','entry_mode')}
@@ -2592,8 +2665,11 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
             result['candidate'].setdefault('ai_payload',{})['agent_run_id']=agent_run['id']
             selection_transport=lambda _config,_messages:agent_selection
     refuse_expired_entry(result)
+    complete_stage("entry_agents")
     if persist:
-        result = select_ai_plan(result, confirmed, news_evidence, get_central_ai_config(), DB_PATH, selection_transport)
+        result = select_ai_plan(result, confirmed, news_evidence, get_central_ai_config(), DB_PATH,
+                                selection_transport, deadline=deadline)
+    complete_stage("final_ai")
     from entry_validation import lock_trade_plan,trade_entry_evidence
     lock_trade_plan(result)
     # Activation or the archive can change during a paid AI round trip. Recheck
@@ -2659,8 +2735,11 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
         result.update(ready=False, reason='entry_review_not_requested')
         if result.get('candidate'):
             result['candidate']['setup_reason'] = result['reason']
+    publication = {"native": {"disposition": "not_recorded"}, "shadow": {"disposition": "not_recorded"}}
+    complete_stage("publication_checks")
     try:
-        signal = store_server_signal(result['candidate'],feedback_snapshot=feedback_snapshot) if result['ready'] and persist else None
+        signal = store_server_signal(result['candidate'], feedback_snapshot=feedback_snapshot,
+                                     publication=publication["native"], expired=entry_expired) if result['ready'] and persist else None
     except SuccessorSetupBlocked as blocked:
         successor_gate = blocked.gate
         feedback_status['feedback_baseline_ready']=False
@@ -2694,14 +2773,21 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
         paper_policy['policy_id']=hashlib.sha256(json.dumps(paper_policy,sort_keys=True).encode()).hexdigest()
         paper_candidate.update(policy_snapshot=paper_policy,policy_id=paper_policy['policy_id'])
         try:
-            paper_signal = store_server_signal(paper_candidate, "server_shadow",feedback_snapshot=feedback_snapshot)
+            paper_signal = store_server_signal(paper_candidate, "server_shadow", feedback_snapshot=feedback_snapshot,
+                                               publication=publication["shadow"], expired=entry_expired)
         except SuccessorSetupBlocked as blocked:
             paper_successor_gate = blocked.gate
             paper_eligible = False
+    if not signal and not paper_signal:
+        refuse_expired_entry(result)
+    complete_stage("registration")
     state = "ready" if result["ready"] else "untrusted_source" if not all_exact else "no_setup"
     status = {"state": state, "reason": result["reason"], "build": APP_BUILD,
               "analysis_scope":"entry" if persist else "screening",
               "entry_authority":bool(persist and result.get('ready')),
+              "stage_latency_ms": timings, "publication": publication,
+              "ai_review": result.get('ai_review', {'state': 'not_reached', 'attempted': False}),
+              "ai_review_retry_at": result.get('ai_review_retry_at'),
               "screening_eligible":bool(screening_eligible and result.get('reason')=='entry_review_not_requested'),
               "input_signature_revision":"direction_archive_v36",
               "source_id": selected_source_id,
@@ -2722,7 +2808,8 @@ def generate_server_signal(chart_symbol, timeframe, now_timestamp=None, *, persi
               "entry_freshness":{"expired":result.get('reason') == 'ai_decision_stale',
                   "window_ends_at":signal_time + MARKET_TIMEFRAME_SECONDS[timeframe],
                   "blocker_before_expiry":result.get('entry_blocker_before_expiry')},
-              "automatic_paper": {"created": bool(paper_signal),"eligible":paper_eligible,
+              "automatic_paper": {"created": publication['shadow']['disposition'] == 'inserted',
+                                    "disposition": publication['shadow']['disposition'], "eligible":paper_eligible,
                                     "reason":paper_successor_gate['reason'] if paper_successor_gate and not paper_successor_gate['allowed'] else 'ai_decision_stale' if result.get('reason') == 'ai_decision_stale' else 'untrusted_source' if not all_exact else paper_technical_reason if not paper_technical_ready else paper_geometry['reason'] if not paper_geometry['allowed'] else 'paper_geometry_eligible' if paper_eligible else 'paper_score_below_minimum',
                                     "signal_id": int(paper_signal["id"]) if paper_signal else 0,
                                     "minimum_score": automatic_paper_score_floor(), "technical_score":technical_score,
@@ -4009,9 +4096,18 @@ def decorate_paper_outcome(item):
                 exclusion_reason=qualification['exclusion_reason'],
                 exclusion_reasons=qualification['exclusion_reasons'],
                 net_r_basis=qualification['net_r_basis'], assessments=qualification['assessments'])
-    item['net_r'], _ = net_result(item)
+    item['net_r'] = qualification['net_r']
+    item['hypothetical_pnl'] = qualification['net_pnl']
     outcome = item['hypothetical_pnl'] if item['hypothetical_pnl'] is not None else item['net_r']
-    item['net_result'] = ('WIN' if outcome > 1e-9 else 'LOSS' if outcome < -1e-9 else 'BREAKEVEN') if outcome is not None else 'NO_TRADE' if item.get('tracking_status') in {'EXPIRED','INVALIDATED'} else 'IN_PROGRESS' if item.get('tracking_status') in {'PENDING_ENTRY','OPEN','PARTIAL'} else 'COST_UNKNOWN'
+    status = item.get('tracking_status')
+    if outcome is not None:
+        item['net_result'] = 'WIN' if outcome > 1e-9 else 'LOSS' if outcome < -1e-9 else 'BREAKEVEN'
+    elif status in {'EXPIRED', 'INVALIDATED'} and item.get('exact_source') and not item.get('ambiguous'):
+        item['net_result'] = 'NO_TRADE'
+    elif status in {'PENDING_ENTRY', 'OPEN', 'PARTIAL'}:
+        item['net_result'] = 'IN_PROGRESS'
+    else:
+        item['net_result'] = 'UNKNOWN'
     return qualification
 
 
@@ -5111,6 +5207,32 @@ def app(environ, start_response):
                 'backtest_running':bool(BACKTEST_JOBS.thread and BACKTEST_JOBS.thread.is_alive()),
                 'tracker_running':bool(TRACKER_THREAD and TRACKER_THREAD.is_alive()),'watched_markets':watched,
                 'last_analysis_at':ANALYSIS_SCHEDULER.last_success,'analysis_error':ANALYSIS_SCHEDULER.last_error,'backtest_jobs':counts})
+        if path == "/api/admin/engine-audit" and method == "GET":
+            user = current_user(environ)
+            if not user or user["role"] != "admin":
+                return json_response(start_response, {"error": "forbidden"}, 403)
+            params = parse_qs(environ.get("QUERY_STRING", ""))
+            symbol = params.get("symbol", ["BINANCE:ETHUSDT"])[0].upper()
+            if not re.fullmatch(r"[A-Z0-9_]+:[A-Z0-9._-]{3,35}", symbol):
+                return json_response(start_response, {"error": "invalid_market_identity"}, 400)
+            since = time.time() - 86400
+            with db() as con:
+                scope = (symbol, since)
+                summaries = [dict(row) for row in con.execute("""
+                    SELECT timeframe, market_type, lane, COUNT(*) AS attempts,
+                      SUM(technical_ready=1) AS technical_pass, SUM(ai_attempted) AS final_ai_attempts,
+                      SUM(ai_state='rejected') AS ai_rejects, SUM(entry_expired) AS expirations,
+                      SUM(native_disposition='inserted') AS native_inserted,
+                      SUM(native_disposition LIKE 'reused_%') AS native_reused,
+                      SUM(shadow_disposition='inserted') AS shadow_inserted,
+                      SUM(shadow_disposition LIKE 'reused_%') AS shadow_reused
+                    FROM engine_attempt_audit WHERE symbol=? AND completed_at>=?
+                    GROUP BY timeframe,market_type,lane ORDER BY timeframe,market_type,lane""", scope)]
+                attempts = [dict(row) for row in con.execute(
+                    """SELECT * FROM engine_attempt_audit WHERE symbol=? AND completed_at>=?
+                    ORDER BY completed_at DESC LIMIT 100""", scope)]
+            return json_response(start_response, {"symbol": symbol, "since": since, "summaries": summaries,
+                                                  "latest_attempts": attempts})
         if path == "/api/me" and method == "GET":
             user = current_user(environ)
             if not user:

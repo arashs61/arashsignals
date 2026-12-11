@@ -7,6 +7,7 @@ import json
 import secrets
 import threading
 import time
+from market_feeds import instrument
 
 
 RUNNABLE_WATCH = "u.active=1 AND (u.role='admin' OR u.membership_expires_at='' OR julianday(u.membership_expires_at)>julianday('now'))"
@@ -19,6 +20,11 @@ ENTRY_REVIEW_PRIORITY = """CASE
     WHEN (json_extract(a.status_json,'$.reason')='agent_review_pending'
           OR json_extract(a.status_json,'$.agent_entry_review.selection_reason')='agent_review_pending')
       AND json_extract(a.status_json,'$.entry_freshness.window_ends_at')>?
+    THEN 0 ELSE 1 END,"""
+WATCH_CANDLE_PRIORITY = """CASE
+    WHEN a.timeframe IN ('5','15','30','45')
+      AND json_extract(a.status_json,'$.entry_freshness.window_ends_at')<=?
+      AND json_extract(a.status_json,'$.entry_freshness.window_ends_at')+CAST(a.timeframe AS INTEGER)*60>?
     THEN 0 ELSE 1 END,"""
 TRANSIENT_FEED_ERRORS = frozenset({
     'market_data_busy', 'timeout', 'connection', 'dns', 'failover_deadline',
@@ -61,6 +67,16 @@ def init_tables(con):
       progress INTEGER NOT NULL DEFAULT 0,created_at REAL NOT NULL,updated_at REAL NOT NULL,
       lease_until REAL NOT NULL DEFAULT 0);
     CREATE INDEX IF NOT EXISTS idx_background_jobs_user ON background_jobs(user_id,created_at DESC);
+    CREATE TABLE IF NOT EXISTS engine_attempt_audit(
+      id INTEGER PRIMARY KEY, symbol TEXT NOT NULL, timeframe TEXT NOT NULL, market_type TEXT NOT NULL,
+      provider TEXT NOT NULL, started_at REAL NOT NULL, completed_at REAL NOT NULL, closed_open INTEGER,
+      lane TEXT NOT NULL, queue_ms INTEGER, stage_json TEXT NOT NULL, technical_ready INTEGER,
+      technical_reason TEXT NOT NULL, reason TEXT NOT NULL, blocker_before_expiry TEXT NOT NULL,
+      entry_expired INTEGER NOT NULL, ai_state TEXT NOT NULL, ai_attempted INTEGER NOT NULL,
+      native_disposition TEXT NOT NULL, shadow_disposition TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS idx_engine_attempt_market
+        ON engine_attempt_audit(symbol,timeframe,completed_at);
+    CREATE INDEX IF NOT EXISTS idx_engine_attempt_age ON engine_attempt_audit(completed_at);
     """)
 
 
@@ -82,6 +98,46 @@ class AnalysisScheduler:
         self.one_minute_thread = None
         self.guard = threading.Lock()
         self.last_success = 0.; self.last_error = ''
+        self.audit_pruned_at = 0.
+
+    def _audit(self, con, row, status, now, completed, lane):
+        symbol = row['symbol']
+        try:
+            market = 'spot' if instrument(symbol)[4] else 'provider_instrument'
+        except ValueError:
+            market = 'unknown'
+        actual_due = row.get('due_at')
+        queue_ms = round(max(0, now - actual_due) * 1000) if actual_due else None
+        freshness = status.get('entry_freshness') or {}
+        review = status.get('ai_review') or {}
+        disposition = status.get('publication') or {}
+        technical = status.get('technical_ready')
+        con.execute("""INSERT INTO engine_attempt_audit(
+            symbol,timeframe,market_type,provider,started_at,completed_at,closed_open,lane,queue_ms,stage_json,
+            technical_ready,technical_reason,reason,blocker_before_expiry,entry_expired,ai_state,ai_attempted,
+            native_disposition,shadow_disposition) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (symbol, row['timeframe'], market, status.get('provider_key') or '', now, completed,
+            status.get('last_closed_time'), lane, queue_ms, json.dumps(status.get('stage_latency_ms') or {}),
+            None if technical is None else int(bool(technical)), str(status.get('technical_reason') or '')[:80],
+            str(status.get('reason') or status.get('state') or '')[:80],
+            str(freshness.get('blocker_before_expiry') or '')[:80], int(freshness.get('expired') is True),
+            str(review.get('state') or 'not_reached')[:32], int(review.get('attempted') is True),
+            (disposition.get('native') or {}).get('disposition', 'not_recorded'),
+            (disposition.get('shadow') or {}).get('disposition', 'not_recorded')))
+        if completed - self.audit_pruned_at >= 3600:
+            con.execute('DELETE FROM engine_attempt_audit WHERE completed_at<?', (completed - 14 * 86400,))
+            self.audit_pruned_at = completed
+
+    def _confirmation_due(self, status, completed, due):
+        candidate = status.get('candidate') or {}
+        diagnostics = candidate.get('entry_diagnostics') or {}
+        for frame in diagnostics.get('higher_timeframes') or ():
+            seconds = self.seconds.get(frame.get('timeframe'))
+            last_open = frame.get('last_candle_time')
+            if frame.get('available') is True and seconds and type(last_open) is int and last_open > 0:
+                boundary = last_open + 2 * seconds + 2
+                due = min(due, boundary if boundary > completed else completed + 60)
+        return due
 
     def start(self):
         with self.guard:
@@ -224,6 +280,9 @@ class AnalysisScheduler:
                 extra_args = [value for market in markets for value in market]
                 priority = ENTRY_REVIEW_PRIORITY if self.deadline_coverage else ''
                 priority_params = (now,) if priority else ()
+                if self.deadline_coverage and coverage_lane == 'watch' and one_minute is not True:
+                    priority += WATCH_CANDLE_PRIORITY
+                    priority_params += (now, now)
                 row = con.execute(f"""SELECT a.* FROM analysis_snapshots a WHERE a.due_at<=? AND a.lease_until<=?
                     AND (? IS NULL OR (a.timeframe='1')=?)
                     AND (EXISTS(SELECT 1 FROM analysis_watchlist w JOIN users u ON u.id=w.user_id
@@ -298,7 +357,13 @@ class AnalysisScheduler:
             review_window_end = anchor + 2 * seconds
         anchor = anchor or int(completed//seconds*seconds)
         due = max(completed+2, anchor+2*seconds+2)
-        if status.get('news') is not None:due=min(due,completed+60)
+        wait_for_candle = (self.deadline_coverage and status.get('state') == 'no_setup'
+                           and status.get('technical_ready') is False and status.get('exact') is True
+                           and anchor + seconds <= completed < anchor + 2 * seconds)
+        if wait_for_candle:
+            due = self._confirmation_due(status, completed, due)
+        elif status.get('news') is not None:
+            due = min(due, completed+60)
         if status.get('state') not in {'ready','no_setup'} or status.get('reason')=='higher_timeframes_incomplete':
             due = completed+60
         fast_market = coverage_lane in {'m1', 'short'} or (
@@ -316,15 +381,24 @@ class AnalysisScheduler:
         if (self.deadline_coverage and review_pending and review_window_end is not None
                 and completed + ENTRY_REVIEW_POLL_SECONDS < review_window_end):
             due = min(due, completed + ENTRY_REVIEW_POLL_SECONDS)
+        if review_window_end is not None and completed + 2 < review_window_end:
+            if status.get('reason') in {'direction_model_pending', 'direction_queue_busy', 'ai_decision_busy'}:
+                due = min(due, completed + ENTRY_REVIEW_POLL_SECONDS)
+            retry_at = status.get('ai_review_retry_at')
+            if type(retry_at) in (float, int) and completed <= retry_at < review_window_end:
+                due = min(due, retry_at)
         with self.db() as con:
             if screened and con.execute(f'''SELECT 1 FROM analysis_watchlist w JOIN users u ON u.id=w.user_id
                                         WHERE w.symbol=? AND w.timeframe=? AND {RUNNABLE_WATCH} LIMIT 1''',
                                         (row['symbol'],row['timeframe'])).fetchone():
                 # A viewer may have requested this market while preflight held its lease.
                 due = completed
-            con.execute("""UPDATE analysis_snapshots SET context_key=?,status_json=?,checked_at=?,due_at=?,lease_until=0
+            recorded = con.execute("""UPDATE analysis_snapshots SET context_key=?,status_json=?,checked_at=?,due_at=?,lease_until=0
                 WHERE symbol=? AND timeframe=? AND lease_until=?""",
-                (context,status_json,completed,due,row['symbol'],row['timeframe'],lease_until))
+                (context,status_json,completed,due,row['symbol'],row['timeframe'],lease_until)).rowcount
+            if recorded:
+                self._audit(con, row, status, now, completed, 'preflight' if screened else
+                            'catalog_entry' if from_coverage else 'watch_entry')
             con.execute("""DELETE FROM analysis_snapshots WHERE checked_at<? AND lease_until<=?
                 AND NOT EXISTS(SELECT 1 FROM analysis_watchlist w WHERE w.symbol=analysis_snapshots.symbol AND w.timeframe=analysis_snapshots.timeframe)""",
                 (completed-86400,completed))

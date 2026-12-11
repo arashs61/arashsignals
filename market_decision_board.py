@@ -9,6 +9,8 @@ from decision_state import decision_snapshot
 from market_feeds import CRYPTO_VENUES, instrument
 from reversal_watch import inspect as inspect_reversal
 from timeframes import SIGNAL_TIMEFRAMES, TIMEFRAME_SECONDS
+from trade_tracker import parse_utc_timestamp
+from tracking_recovery import recorded_tracking_source
 
 
 NEWS_VALID_SECONDS = 900
@@ -79,6 +81,8 @@ def news_projection(news, now):
         "state": state,
         "allow_entry": news.get("allow_entry") is True and state == "clear",
         "checked_at": checked,
+        "signature": (news["signature"] if isinstance(news.get("signature"), str)
+                      and re.fullmatch(r"[a-f0-9]{64}", news["signature"]) else None),
         "risks": risks[:3],
         "article_count": len(articles),
     }
@@ -299,6 +303,12 @@ def payload(core, symbol, user_id, *, now=None):
             if active:
                 tracked = core.read_signal_tracking(con, active["id"])
                 records[frame] = (dict(active), dict(tracked) if tracked else {})
+        latest_native = {r["timeframe"]: dict(r) for r in con.execute("""
+            SELECT s.timeframe,s.expires_at,t.status AS tracking_status FROM signals s
+            LEFT JOIN signal_tracking t ON t.signal_id=s.id
+            WHERE s.id IN (SELECT MAX(id) FROM signals WHERE source_symbol=?
+                           AND signal_source='server_native' GROUP BY timeframe)
+            """, (symbol,))}
 
     latest_news = None
     statuses = {f: object_json(r["status_json"]) for f, r in snapshots.items()}
@@ -311,6 +321,10 @@ def payload(core, symbol, user_id, *, now=None):
             or (snapshot_news["checked_at"] == latest_news["checked_at"] and not snapshot_news["allow_entry"])
         ):
             latest_news = snapshot_news
+    intelligence = getattr(core, "MARKET_INTELLIGENCE", None)
+    if intelligence is not None:
+        # This reads the in-memory news receipt. It never refreshes providers.
+        latest_news = news_projection(intelligence.news(symbol, now), now)
 
     frames = []
     for frame in SIGNAL_TIMEFRAMES:
@@ -333,7 +347,10 @@ def payload(core, symbol, user_id, *, now=None):
         record, tracking = records.get(frame, ({}, {}))
         record_source = record.get("data_provider")
         venue = code(status.get("provider_key"))
-        same_venue = bool(record_source and record_source == venue)
+        stored_source = recorded_tracking_source(record) if record else None
+        bound_source = record.get("source_id") or (stored_source or {}).get("source_id")
+        same_venue = bool(record_source and record_source == venue
+                          and bound_source and bound_source == status.get("source_id"))
         plan = plan_projection(record, tracking, "tracking") if record else None
         candidate = mapping(status.get("candidate"))
         candidate_matches = candidate.get("symbol") == symbol and candidate.get("timeframe") == frame
@@ -354,13 +371,16 @@ def payload(core, symbol, user_id, *, now=None):
         if (trusted and record and plan and same_venue and pending and candidate_matches
                 and status.get("entry_authority") is True and own_news and own_news["allow_entry"]
                 and latest_news and latest_news["allow_entry"]
-                and own_news["checked_at"] == latest_news["checked_at"]):
+                and own_news["signature"] and own_news["signature"] == latest_news["signature"]):
             verdict = decision_snapshot(record, tracking, status, int(now), seconds)
             deadline = positive(verdict.get("entry_deadline"))
             if verdict.get("new_entry_allowed") is True and deadline and deadline > now:
                 entry_deadline = min(deadline, closed_at + seconds, checked + min(150, seconds * 3),
-                                     own_news["checked_at"] + NEWS_VALID_SECONDS)
+                                     min(own_news["checked_at"], latest_news["checked_at"]) + NEWS_VALID_SECONDS)
         approved = entry_deadline is not None and entry_deadline > now
+        prior = latest_native.get(frame, {})
+        past_deadline = 0 < parse_utc_timestamp(prior.get("expires_at")) <= now
+        expired = past_deadline and prior.get("tracking_status") in {None, "EXPIRED", "PENDING_ENTRY", "ENTRY_UNVERIFIED"}
         bound_outcome = approved and model.get("approved") is True and (
             mapping(status.get("entry_model")).get("basis") == "trade_outcome"
         )
@@ -385,6 +405,7 @@ def payload(core, symbol, user_id, *, now=None):
             "reversal": inspect_reversal(status, frame, now) if trusted and candidate_matches else None,
             "engine_entry_approved": approved,
             "entry_deadline": entry_deadline if approved else None,
+            "previous_entry_expired": expired,
             "forward": _forward(studies.get(frame), status) if trusted else None,
         })
     return {"symbol": symbol, "server_time": now, "quote": _quote(core, symbol, now, frames),
