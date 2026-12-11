@@ -4,10 +4,109 @@ The original evaluator remains byte-for-byte compatible with its v51 research
 receipt. This production wrapper feeds only a contiguous observed prefix, then
 pauses an unresolved active position rather than inferring an unseen outcome.
 """
+import json
+import re
+
+from entry_execution_quality import REVISION as ENTRY_QUALITY_REVISION, assess_entry_quality
+from market_feeds import CRYPTO_VENUES, NAMES, instrument
 from market_sessions import next_scheduled_open
 from trade_tracker import (
-    ACTIVE_STATES, _event, _finite_price, evaluate_tracking, sql_time, timeframe_seconds,
+    ACTIVE_STATES, _event, _finite_price, evaluate_tracking, parse_utc_timestamp, sql_time, timeframe_seconds,
 )
+
+UNVERIFIED_ENTRY = 'ENTRY_UNVERIFIED'
+
+
+def _mapping(value):
+    if isinstance(value, dict):
+        return value
+    try:
+        result = json.loads(value)
+    except (ValueError, TypeError):
+        return {}
+    return result if isinstance(result, dict) else {}
+
+
+def bind_tracking_source(signal, source):
+    """Canonical identity of an existing direct feed; never infer a source revision."""
+    source = _mapping(source)
+    symbol = str(signal.get('source_symbol') or signal.get('symbol') or '').upper()
+    frame = str(signal.get('timeframe') or '')
+    venue = str(signal.get('data_provider') or '')
+    source_id = source.get('source_id')
+    if (source.get('symbol') != symbol or source.get('timeframe') != frame
+            or source.get('provider') != venue or venue not in NAMES or not isinstance(source_id, str)
+            or not re.fullmatch(r'[a-f0-9]{64}', source_id)
+            or signal.get('source_id') and signal['source_id'] != source_id):
+        return None
+    try:
+        _, ticker, _, _, crypto = instrument(symbol)
+    except ValueError:
+        return None
+    if crypto != (venue in CRYPTO_VENUES):
+        return None
+    market = 'spot' if crypto else 'provider_reference'
+    contract = 'spot' if crypto else 'provider_instrument'
+    for key, value in (('market_type', market), ('contract_type', contract), ('instrument', ticker)):
+        if key in source and source[key] != value:
+            return None
+    return {'symbol': symbol, 'timeframe': frame, 'provider': venue, 'source_id': source_id,
+            'market_type': market, 'contract_type': contract, 'instrument': ticker}
+
+
+def recorded_tracking_source(signal):
+    """Read an immutable source receipt, including source-bound pre-upgrade plans."""
+    payload = _mapping(signal.get('ai_payload'))
+    if 'tracking_source' in payload:
+        return bind_tracking_source(signal, payload['tracking_source'])
+    legacy = _mapping(_mapping(payload.get('setup_trigger')).get('binding'))
+    if legacy.get('data_exact') is True:
+        return bind_tracking_source(signal, legacy)
+    return None
+
+
+def tracking_source_matches(source, snapshot):
+    return bool(source and snapshot.get('usable_for_signal') is True
+                and snapshot.get('history_source_id') == source['source_id']
+                and snapshot.get('provider_key') == source['provider']
+                and snapshot.get('symbol') == source['symbol']
+                and snapshot.get('timeframe') == source['timeframe']
+                and snapshot.get('instrument') == source['instrument'])
+
+
+def observed_entry_window(signal, old_state, result, now_timestamp):
+    """Record an elapsed entry window without mistaking missing data for no fill."""
+    expiry = parse_utc_timestamp(signal.get('expires_at'))
+    old_status = (old_state or {}).get('status', 'PENDING_ENTRY')
+    if (old_status in {'PENDING_ENTRY', UNVERIFIED_ENTRY} and result.get('status') == 'PENDING_ENTRY'
+            and not result.get('entry_fill') and expiry and now_timestamp >= expiry):
+        return {**result, 'status': UNVERIFIED_ENTRY,
+                'last_error': result.get('last_error') or 'entry_history_unavailable',
+                'close_reason': 'entry_window_elapsed_data_unverified'}
+    return result
+
+
+def _validate_bound_entry(signal, state, prefix, now_timestamp, timeframe_map):
+    if (_mapping(signal.get('ai_payload')).get('tracking_entry_policy') != ENTRY_QUALITY_REVISION
+            or state.get('status', 'PENDING_ENTRY') != 'PENDING_ENTRY'):
+        return None
+    first = int(signal['tracking_expected_first_open'])
+    expiry = parse_utc_timestamp(signal.get('expires_at'))
+    if expiry and first >= expiry and now_timestamp >= expiry:
+        initial, _ = evaluate_tracking(signal, state, [], now_timestamp, timeframe_map)
+        initial.update(status='EXPIRED', closed_at=sql_time(expiry), result='NO_TRADE',
+                       close_reason='entry_window_expired', last_error='')
+        return initial, [_event('EXPIRED', expiry, _finite_price(signal['entry']), 'The entry window expired.')]
+    if not prefix or int(prefix[0]['time']) != first:
+        return None
+    opening = _finite_price(prefix[0]['open'])
+    quality = assess_entry_quality(signal, opening, signal.get('round_trip_cost_bps'))
+    if quality['passed']:
+        return None
+    initial, _ = evaluate_tracking(signal, state, [], now_timestamp, timeframe_map)
+    initial.update(status='INVALIDATED', closed_at=sql_time(first), result='NO_TRADE',
+                   close_reason=quality['reason'], last_candle_time=first, last_error='')
+    return initial, [_event('INVALIDATED', first, opening, quality['reason'])]
 
 
 def _evaluate_observed_open_order(signal, tracking, candles, now_timestamp, timeframe_map):
@@ -98,6 +197,9 @@ def evaluate_observed_tracking(signal, tracking, candles, now_timestamp, timefra
         prefix.append(bar);expected=stamp+seconds
     if state.get('last_error')=='tracking_history_unavailable' and any(int(b['time'])>last for b in prefix):
         state['last_error']=''
+    blocked = _validate_bound_entry(signal, state, prefix, now_timestamp, timeframe_map)
+    if blocked is not None:
+        return blocked
     result,events=_evaluate_observed_open_order(signal,state,prefix,now_timestamp,timeframe_map)
     if result['status'] in {'OPEN','PARTIAL'}:
         latest=int(result.get('last_candle_time')or 0)

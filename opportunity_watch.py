@@ -109,7 +109,13 @@ def payload(core, user_id, now=None):
         con.execute("PRAGMA query_only=ON")
         source = con.execute("SELECT symbol,timeframe,checked_at,status_json FROM analysis_snapshots WHERE context_key=? AND checked_at>? ORDER BY checked_at DESC LIMIT 2000", (context, now-150)).fetchall()
         issued = con.execute("""SELECT DISTINCT symbol FROM signals
-          WHERE signal_source='server_native' AND status='active' AND expires_at>?
+          WHERE signal_source='server_native' AND status='active'
+            AND CASE
+              WHEN typeof(expires_at) IN ('integer','real') THEN expires_at
+              WHEN trim(expires_at) != '' AND trim(expires_at) NOT GLOB '*[^0-9]*'
+                THEN CAST(expires_at AS INTEGER)
+              ELSE CAST(strftime('%s',expires_at) AS INTEGER)
+            END > ?
           ORDER BY symbol LIMIT 40""", (now,)).fetchall()
         counts = dict(con.execute("""SELECT signal_source,count(*) FROM signals
            WHERE created_at>=datetime(?,'unixepoch','-8 days')

@@ -37,6 +37,8 @@
     analysisUnavailable: ["تحلیل در دسترس نیست", "Analysis unavailable"],
     invalidEngineCosts: ["تنظیمات هزینهٔ معامله باید بررسی شود.", "Check the engine trading-cost settings."],
     wait: ["منتظر تأیید", "Waiting for approval"],
+    scouting: ["در حال رصد", "Monitoring"],
+    expired: ["مهلت ورود طرح قبلی تمام شد", "Previous entry window expired"],
     tracking: ["طرح در حال پیگیری", "Plan being tracked"],
     approved: ["تأیید موتور", "Engine approved"],
     forecastTitle: ["پیش‌بینی قیمت", "Price forecast"],
@@ -279,7 +281,10 @@
       if (!current(frame)) return {label: tr("unavailable"), tone: "wait"};
       if (approved(frame)) return {label: tr("approved"), tone: "clear"};
       if (frame.plan?.kind === "tracking") return {label: tr("tracking"), tone: "neutral"};
+      if (frame.plan?.kind === "developing") return {label: tr("wait"), tone: "wait"};
+      if (frame.previous_entry_expired) return {label: tr("expired"), tone: "neutral"};
       if (frame.analysis_scope === "technical_preflight") return {label: tr("preflightNoSetup"), tone: "wait"};
+      if (frame.monitored && !frame.technical_setup?.ready) return {label: tr("scouting"), tone: "neutral"};
       return {label: tr("wait"), tone: "wait"};
     }
 
